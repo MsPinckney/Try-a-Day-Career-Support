@@ -4,10 +4,99 @@ This website is awesome!!! -SH
 
 Try a Day is a career exploration app for students, with separate sections for parents and guardians and for teachers. This file lists what still needs checking, what we parked for later, and what the school's tech team needs to know.
 
-- **Live version:** https://claude.ai/artifact/FFDKy5hgW3WWyrb696hpag (updates whenever changes are published)
+- **Student site (GitHub Pages):** https://mspinckney.github.io/Try-a-Day-Career-Support/ (use this with students; NYC DOE computers block claude.ai)
+- **Working copy on Claude:** https://claude.ai/artifact/FFDKy5hgW3WWyrb696hpag (where changes are made first)
 - **School copy:** `try-a-day.html`, one self-contained file. It is a snapshot, so request a new copy after any change.
 
 ---
+
+## ⚠️ HIGH PRIORITY: answers with fewer than 3 matching jobs (added November 28, 2026)
+
+**How job lists are ordered now (student, teacher interview, and parent/guardian views).**
+- Jobs that match **all** of the intake answers always come first, including after "Show me three more." Jobs that match only some answers appear only after every full match has been shown.
+- When no job matches everything, the answer that matters most comes first. For students, that's "What matters most to you" first, then where they want to work, then the training path. For parents, it's what they hope the job offers, then the child's strengths, then the work setting. For adults, it's the time they can spend training, then their goal, then the work setting.
+- On the student matches screen, a note says when the jobs shown match only part of the answers.
+
+**The gap.** Some answer combinations have fewer than 3 jobs that match all three answers. In those cases the first three jobs can't all fully match. The fix is to add careers (or check that existing careers are tagged correctly) for these combinations. The worst gaps are "Working with animals" and "Seeing the world" combined with desk work or a short program. Students can pick two work settings, which helps, but the list below assumes one.
+
+Counts are for one answer to each question. "earn" = earn while I learn, "short" = a shorter program, "college" = 4 years of college, "unsure" = not sure yet.
+
+| Where they want to work / Training path / What matters most | Jobs that match all three |
+|---|---|
+| Outside / earn / Helping people | 2 |
+| Outside / earn / Working with animals | 2 |
+| Outside / short / The highest pay | 1 |
+| Outside / short / Helping people | 1 |
+| Outside / short / Working with animals | 0 |
+| Outside / short / Seeing the world | 2 |
+| Outside / college / Helping people | 1 |
+| Moving around / earn / Helping people | 2 |
+| Moving around / earn / Working with animals | 2 |
+| Moving around / short / Working with animals | 1 |
+| Moving around / short / Seeing the world | 2 |
+| At a desk / earn / The highest pay | 2 |
+| At a desk / earn / Helping people | 0 |
+| At a desk / earn / Working with animals | 0 |
+| At a desk / earn / Seeing the world | 0 |
+| At a desk / short / Helping people | 2 |
+| At a desk / short / Working with animals | 0 |
+| At a desk / short / Seeing the world | 2 |
+| At a desk / college / Working with animals | 0 |
+| At a desk / unsure / Working with animals | 0 |
+| With people / earn / Working with animals | 1 |
+| With people / earn / Seeing the world | 2 |
+| With people / short / Working with animals | 1 |
+| With people / college / Working with animals | 1 |
+| Hands-on / earn / Helping people | 1 |
+| Hands-on / earn / Working with animals | 1 |
+| Hands-on / earn / Seeing the world | 1 |
+| Hands-on / short / Working with animals | 1 |
+| Hands-on / short / Seeing the world | 2 |
+| Hands-on / college / Helping people | 2 |
+| Hands-on / college / Working with animals | 2 |
+| Hands-on / college / Seeing the world | 1 |
+| Different places / earn / Working with animals | 0 |
+| Different places / short / The highest pay | 2 |
+| Different places / short / Helping people | 2 |
+| Different places / short / Working with animals | 0 |
+| Different places / college / Helping people | 2 |
+| Different places / college / Building and fixing | 2 |
+| Different places / college / Working with animals | 2 |
+| Different places / unsure / Working with animals | 2 |
+
+Parent/guardian (child) answers with fewer than 3 full matches, grouped by what they hope the job does (each item is work setting + strength, count in parentheses):
+
+- **Pays well:** Outside + Caring for others (1); Outside + Animals (2); Moving around + Animals (2); At a desk + Animals (0); With people + Animals (1); Hands-on + Animals (2); Hands-on + Languages and cultures (2); Different places + Caring for others (1); Different places + Animals (1)
+- **A short path into work:** Outside + Caring for others (2); Outside + Animals (2); At a desk + Caring for others (2); At a desk + Leading a group (2); At a desk + Animals (0); At a desk + Languages and cultures (2); With people + Animals (2); Hands-on + Animals (2); Different places + Animals (0)
+- **Helps people:** Outside + Numbers and math (0); Outside + Working with their hands (1); Outside + Computers and tech (0); Outside + Solving puzzles and problems (0); Outside + Leading a group (2); Outside + Animals (0); Outside + Languages and cultures (0); Moving around + Numbers and math (2); Moving around + Animals (1); Moving around + Languages and cultures (2); At a desk + Working with their hands (2); At a desk + Animals (0); At a desk + Languages and cultures (1); With people + Animals (2); Hands-on + Numbers and math (1); Hands-on + Leading a group (2); Hands-on + Animals (2); Hands-on + Languages and cultures (0); Different places + Numbers and math (0); Different places + Working with their hands (0); Different places + Computers and tech (0); Different places + Animals (0); Different places + Languages and cultures (2)
+- **Builds and fixes things:** Outside + Caring for others (1); Outside + Animals (1); Moving around + Animals (2); At a desk + Caring for others (2); At a desk + Leading a group (2); At a desk + Animals (0); At a desk + Languages and cultures (2); With people + Animals (2); Different places + Caring for others (0); Different places + Animals (0)
+- **Uses technology:** Outside + Caring for others (0); At a desk + Animals (0); With people + Animals (1); Hands-on + Animals (2); Hands-on + Languages and cultures (1); Different places + Caring for others (0); Different places + Animals (2)
+- **Takes them places:** Outside + Caring for others (0); Outside + Leading a group (2); Outside + Animals (1); Moving around + Caring for others (2); Moving around + Animals (1); At a desk + Working with their hands (2); At a desk + Caring for others (1); At a desk + Leading a group (1); At a desk + Animals (0); With people + Animals (0); Hands-on + Numbers and math (1); Hands-on + Caring for others (0); Hands-on + Computers and tech (1); Hands-on + Leading a group (1); Hands-on + Writing and explaining (2); Hands-on + Animals (0); Different places + Caring for others (2); Different places + Animals (1)
+
+**Learning from what people like (part C).** As a student taps "I'd like this" or "Not for me" during Try a Day, the app works out, for each kind of task (being outdoors, working with animals, etc.), the share of their taps that were likes. Jobs whose day includes more of the liked kinds of tasks move up. Jobs heavy in disliked tasks move down, within the order set by the intake answers. Pages already shown stay the same, so "Show me three more" brings up jobs that reflect the latest likes. In the parent/guardian view, jobs added to a child's list nudge similar jobs up.
+
+**To do (tech team / content).** Each career's weights now come from its four Try a Day moments (the share of moments tagged with each task type). Replace these with hand-set weights for each career's skills and activities (for example, a veterinarian = 40% animals, 25% careful exact work, 20% talking with people, 15% science). That will make the "percentage liked" matching much more precise. Also consider adding task tags for skills from the `skills` lists, not only the day moments.
+
+## Emailed plan and hidden plan pages (added November 28, 2026)
+
+**What students send themselves.** Copying or emailing a plan now gives a short summary of every section, not the full plan:
+- the job titles they saved,
+- the top skills,
+- one line on training per job,
+- the 3 explore suggestions most linked to their jobs (paid jobs come last),
+- two college resources,
+- the first next step for up to 3 jobs.
+
+At the top of the summary is a link to a page with all the details. In "Send or save your plan," the box is now called **"Choose what details you'd like to include."** Every box starts unchecked. Checking a section adds that section's full details to what they copy or email.
+
+**Hidden pages.** No button in the app leads to these pages. Students get there from the link in their plan:
+- `#td-plan-g11-rn-vet` is their plan with all the details. The link carries only the grade and job ids, never a name, so nothing is stored or sent. Opening it also loads those jobs, so the student can keep exploring.
+- `#td-careers` is every career in a searchable table: name, career type, pay, training and skills. Search covers job names, skills and interests (for example, "animals") and can filter by career type.
+- `#td-training` covers earn while you learn, two years or less, and four years of college, with the jobs each one leads to, grouped by career type.
+- `#td-explore` has five ways to explore, every skill-building experience, global programs and more ways to explore, all for the student's grade.
+- `#td-college` lists every college-prep and paying-for-college resource, with who each one is for.
+
+The pages are "hidden" only because nothing links to them. Anyone with the link can open them, and they show no private information.
 
 ## 1. Review with the counselor's office
 
@@ -29,7 +118,27 @@ I wrote these from general knowledge, not official sources. Each needs a check b
 - [ ] **The 18 everyday activities** in the parent "narrow it down" path, and the skills each one maps to.
 - [ ] **"Similar jobs" suggestions** for jobs the app doesn't have (104 search terms). For example, "chef" or "pharmacist" suggests related jobs the app does have.
 
+### CUNY College Now (added November 28, 2026)
+Listed under "Find programs to help you explore college classes and campus life" for grades 10 to 12. Facts come from CUNY campus College Now pages:
+- Free for NYC public high school students (and registered homeschoolers).
+- Mostly juniors and seniors; some courses are open to sophomores.
+- Up to 15 college credits.
+- Prep workshops and summer programs are also offered.
+
+The main cuny.edu page couldn't be read automatically, so please check the wording against it. Students outside NYC should ask about their local dual enrollment instead (already listed).
+
+### Global competence (added November 28, 2026)
+- [ ] **Which jobs count as "global" (47 jobs).** Communication and cultural awareness: teachers, counselors, school librarian, speech-language pathologist, social worker, mental health counselor, psychologist, community health worker, interpreter, nurses, paramedic, doctor, physician assistant, police, journalist, PR specialist, HR, lawyer, sales, real estate. Wide travel: flight attendant, pilot, ship's officer, military, photographer, musician, actor, athlete, event planner, logistics, wildlife biologist, geologist, environmental scientist, epidemiologist, film makeup artist. Fields with many immigrant workers: chef, hairstylist, carpenter, farm manager, software developer, data scientist, hotel manager, truck driver. Each gets one added skill, such as "Cultural awareness and communicating with people from many backgrounds."
+- [ ] **Global experiences** shown in "Explore the world" when a student's jobs include a global job, filtered by grade: CBYX, YES Abroad, NSLI-Y, FLEX Abroad, Youth Ambassadors, World Food Prize Youth Institutes, Bow Seat Ocean Awareness Contest, Model UN, Seal of Biliteracy, and global or immigrant-serving internships. Checked November 28, 2026: YES Abroad recruitment for 2026-27 was paused and Youth Ambassadors wasn't taking 2026 applications, so their cards tell students to check the site. Recheck these each fall.
+
 ### Teacher content (IEP transition prep, added November 26, 2026)
+
+**Level 1 vocational interests box (updated November 28, 2026).** The draft now comes in three paragraphs, ready to paste into an assessment form:
+1. What the student said in answer to the intake questions.
+2. Their reactions to the job or jobs they explored in Try a Day.
+3. Their top career matches or goal, and the recommended next steps based on their data.
+
+Paragraph breaks are kept when the box or the section is copied. A leftover lead-in before a quote (for example, typing `She said "…"`) no longer produces a stray "She said."
 Review these with the special education team, ideally the transition coordinator.
 - [ ] **Interview questions** for each Level 1 area: vocational interests, academic strengths and functional skills, learning style, and work-related behaviors, plus the answer choices for each.
 - [ ] **Draft sentence templates** for the Level 1 table, PLOP student strengths, measurable postsecondary goals, transition needs and the coordinated set of transition activities. They follow the NYSED *Guide to Quality IEP Development and Implementation* (revised September 2023). Goals are written as "After high school, [student] will…" Transition needs and activities are written with school staff acting ("[student] will be instructed in…", "will be provided with…").
@@ -128,8 +237,11 @@ The teacher home screen has two buttons today: **Prepare vocational assessment a
 
 - **One self-contained file.** The only outside request is for two Google Fonts; if it's blocked, the app falls back to standard fonts.
 - **Nothing is stored or sent.** No accounts, no tracking. Students copy or email their report before closing the page. If accounts are ever added, student privacy laws (COPPA, FERPA) and district rules apply.
-- **Link back in emailed reports.** It points to the live claude.ai link. On the school's own website, it automatically links to that page instead. To set it by hand, edit the `SITE_URL` line in the code.
+- **Links in emailed and copied plans** (including the hidden plan pages, like `#td-plan-…`) go to the GitHub Pages site, https://mspinckney.github.io/Try-a-Day-Career-Support/, even when a plan is made in the Claude version. If the site moves to another web address, it switches to that address automatically. To change it by hand, edit the `SITE_URL` line near the top of the code.
 - **Email buttons** open Gmail, Outlook or the computer's email app with everything filled in. Nothing is sent until the student presses Send. "Copy the email instead" is the backup.
+- **Student report layout (updated November 28, 2026).** Every section of the student's report starts closed. Students open one at a time by tapping its heading or a link in the "Table of Contents for your Career Plan." Each section ends with a "Back to report table of contents" button, and the contents box has Open all / Close all links. Parent/guardian plans are unchanged.
+- **Experiences that build skills (added November 28, 2026).** In "Explore the world and your interests," each card is a button that opens or closes its list of options, with a smaller "Collapse this category" link beside it and at the end of the list. Cards start closed. The global card comes first, then up to four skill cards (`SKILLX`) chosen from the skills of the jobs in the student's plan. Every job in the plan is covered first, then the most-shared skills. Skill groups: teamwork and leadership, talking with people and customer service, caring for others, hands-on work, fitness and staying calm, organization and math, creativity and writing, science and technology. Part-time job types (food service, retail and grocery, entertainment, camps, child care, landscaping and farms, lifeguard, cashier) are hidden for middle school. Inside each card, paid-job options always come last. The New York working papers note sits right above them, below the clubs, sports, classes and volunteering. Sources: NYS Department of Labor and NYSED for working papers (ages 14 to 17, issued by schools, babysitting and casual yard work exempt; digital working papers are planned for 2027, so update the note then), and the American Red Cross for the lifeguard age (15 by the last day of class) and babysitting courses (ages 11 and up). **Counselors: please confirm who issues working papers at your school** so the note can name that office.
+- **Subsections in the student report (added November 28, 2026).** When a part of the report has more than three items, it splits into groups that start closed and open on tap, each with a count and a "Collapse this group" link. Saved jobs, skills, education and training, and next steps are grouped by career type ("Jobs you saved in health care careers"). Classes and clubs (grades 6 to 10) are grouped by career area. "More ways to explore" is grouped by theme ("Find programs to help you explore the world"), using the `th` field in `EXPLORE`. College help is split into getting ready and paying (`th` in `COLLEGE`). Three or fewer items show as before. Chef's main career type is now Hospitality, recreation and fitness (it was Design and creativity).
 - **External links** to programs, Google searches and email open in a new tab.
 - **Where content lives in the code**, for anyone editing directly:
 

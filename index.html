@@ -124,6 +124,7 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .toc a:hover{text-decoration-color:var(--ink)}
 .plans{display:flex;flex-direction:column;gap:12px;padding-top:22px;border-top:2px solid var(--line)}
 .planh{font-size:28px;scroll-margin-top:16px;margin:0}
+.planh.gph{display:flex;align-items:center;gap:12px;margin-top:8px}
 .plantog{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-weight:800;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;min-height:56px}
 .plantog:hover{border-color:var(--accent)}.plantog:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .plantog .ptitle{flex:1}.plantog .pchev{flex:none;font-size:22px;transition:transform .15s}.plantog[aria-expanded="true"] .pchev{transform:rotate(90deg)}
@@ -172,6 +173,7 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 a.ghost.btnlink{border:2px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;color:var(--ink)}
 .emailbox{border:2px solid var(--accent)}
 .globalbox{border:2px solid var(--accent);background:var(--soft)}
+.danote{border:2px solid var(--accent);background:var(--soft)}.danote h3{margin:0 0 6px}.danote p{margin:0 0 8px}
 .xgroup{display:flex;flex-direction:column;gap:10px}
 .subg{display:flex;flex-direction:column;gap:10px}
 .tdnav h3{margin:0 0 6px}.tdlinks{margin:0 0 8px;padding-left:20px;display:flex;flex-direction:column;gap:6px}.tdlinks a{font-weight:700;color:var(--ink);text-underline-offset:3px}.tdlinks a[aria-current]{text-decoration-thickness:3px;text-decoration-color:var(--accent)}
@@ -259,7 +261,7 @@ select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var
 <script>
 /* ---------- Data ---------- */
 var TRAITS={out:"Being outdoors",move:"Being on your feet",desk:"Working at a desk",people:"Talking with people",hands:"Using tools and your hands",travel:"Going to different places",care:"Caring for people",tech:"Working on computers",math:"Using numbers",lead:"Leading others",fix:"Figuring out what's wrong",rush:"Fast, high-pressure moments",high:"Working up high",plan:"Planning and organizing",detail:"Careful, exact work",team:"Working as a crew",write:"Writing things up",animal:"Working with animals",world:"Other countries and languages"};
-var RARE="techw,avtech,actuary,uw,robot,cnc,chw,crane,geo,epi,lib,foodsci,labsci,meteo,emd,fac,slp,finsp,rail,safety,plant,millw,iron,einsp,court,windmgr,sfx,mua,perf,dive,boil,atc,nuke,onp,elev,line,mri,sono,resp,log,air,wind,net,sec,data,hvac,surv,cost,rad,ota,ipm,ship,forest,land,interp".split(",");
+var RARE="has,ohs,hprof,solar,ophtech,psytech,hsm,airs,tour,trn,farrier,aco,disp,anisci,freight,techw,avtech,actuary,uw,robot,cnc,chw,crane,geo,epi,lib,foodsci,labsci,meteo,emd,fac,slp,finsp,rail,safety,plant,millw,iron,einsp,court,windmgr,sfx,mua,perf,dive,boil,atc,nuke,onp,elev,line,mri,sono,resp,log,air,wind,net,sec,data,hvac,surv,cost,rad,ota,ipm,ship,forest,land,interp".split(",");
 var PATHS={earn:"Earn while I learn",short:"2 years or less of school",college:"4 years of college"};
 var CAREERS=[
 {id:"elev",name:"Elevator mechanic",pay:110000,yr:2025,paths:["earn"],pathText:"Paid apprenticeship, about 4 years. No college needed.",env:["hands","move","travel"],set:"shaft",hat:"#F4B321",shirt:"#2F6F9F",
@@ -415,7 +417,7 @@ var CAREERS=[
  skills:["Biology and chemistry","Calm under pressure","Working with machines","Compassion"],
  steps:["Take biology, chemistry and algebra. Volunteer at a hospital if you can.","Apply to accredited respiratory therapy programs at community colleges.","Finish the degree and clinical hours, then pass the credential exam for your license."],
  apply:"Hospitals need this job around the clock, so expect some nights, weekends and holidays."},
-{id:"sec",name:"Cybersecurity analyst",pay:129000,yr:2025,paths:["college"],pathText:"Usually a bachelor's degree in a computer field. Certifications help.",env:["desk"],set:"office",sets:["office","office","server","office"],shirt:"#2E4A62",
+{id:"sec",name:"Cybersecurity analyst",fp:{g:21,per:"2025–35",src:"BLS fastest-growing occupations"},pay:129000,yr:2025,paths:["college"],pathText:"Usually a bachelor's degree in a computer field. Certifications help.",env:["desk"],set:"office",sets:["office","office","server","office"],shirt:"#2E4A62",
  blurb:"You protect a company's computers from hackers. You look for weak spots before someone else finds them.",
  day:[["9:00 AM","Morning watch",[["Check overnight alerts for signs of a break-in","tech"],["Read about new hacking tricks","detail"],["Sit at a desk with several screens","desk"]]],
  ["11:00 AM","Test the walls",[["Try to break into your own company's system","fix"],["Write up the holes you found","write"],["Work quietly on your own","desk"]]],
@@ -460,7 +462,7 @@ var CAREERS=[
  skills:["Listening","Persuading","Handling rejection","Staying organized"],
  steps:["Get a job with customers: retail, food service, anything. Join a business or debate club.","Decide whether to apply for entry sales jobs or to a business program first.","Start in an entry sales or customer service role and move up as you hit your numbers."],
  apply:"Pay swings widely. People who sell technical and scientific products typically earn about $105,000."},
-{id:"wind",name:"Wind turbine technician",pay:64000,yr:2025,paths:["short"],pathText:"Technical school certificate, often under 2 years, plus on-the-job training.",env:["out","hands","travel"],set:"wind",hat:"#FFFFFF",shirt:"#D2691E",
+{id:"wind",name:"Wind turbine technician",fp:{g:30,per:"2025–35",src:"BLS fastest-growing occupations"},pay:64000,yr:2025,paths:["short"],pathText:"Technical school certificate, often under 2 years, plus on-the-job training.",env:["out","hands","travel"],set:"wind",hat:"#FFFFFF",shirt:"#D2691E",
  blurb:"You keep wind turbines running. You climb hundreds of feet and fix mechanical and electrical parts at the top.",
  day:[["6:30 AM","Drive out",[["Drive to the wind farm","travel"],["Check the weather: too much wind means no climb","plan"],["Go over the safety plan with your partner","team"]]],
  ["8:00 AM","The climb",[["Climb a ladder more than 250 feet up inside the tower","high"],["Stay clipped into a harness the whole time","detail"],["Carry your tools up with you","move"]]],
@@ -541,7 +543,7 @@ var CAREERS=[
  skills:["Anatomy","Encouraging people","Problem-solving","Stamina"],
  steps:["Take biology, anatomy and physics. Ask to observe at a physical therapy clinic.","Apply to colleges. Any major works if you take the required science classes.","Earn a bachelor's degree, then apply to Doctor of Physical Therapy programs."],
  apply:"Want a shorter route? Physical therapist assistants do hands-on treatment with a 2-year degree."},
-{id:"pa",name:"Physician assistant",pay:136000,yr:2025,paths:["college"],wait:7,chip:"College plus graduate school",pathText:"Bachelor's degree, patient-care experience, then a master's program of 2 to 3 years and a license.",env:["people","move"],set:"clinic",shirt:"#F5F8FA",
+{id:"pa",name:"Physician assistant",fp:{g:21,per:"2025–35",src:"BLS fastest-growing occupations"},pay:136000,yr:2025,paths:["college"],wait:7,chip:"College plus graduate school",pathText:"Bachelor's degree, patient-care experience, then a master's program of 2 to 3 years and a license.",env:["people","move"],set:"clinic",shirt:"#F5F8FA",
  blurb:"You examine patients, diagnose illness and prescribe medicine, working with a doctor. It takes fewer years than medical school.",
  day:[["8:00 AM","Morning huddle",[["Go over today's patients with the doctor","team"],["Read lab results","detail"],["Move from room to room all day","move"]]],
  ["9:30 AM","Exam",[["Examine a patient and ask about symptoms","care"],["Figure out what is wrong","fix"],["Explain the diagnosis clearly","people"]]],
@@ -568,7 +570,7 @@ var CAREERS=[
  skills:["Design sense","HTML, CSS and JavaScript","Listening to users","Attention to detail"],
  steps:["Take art and computer classes. Build a simple website with free tools.","Build a portfolio of 3 to 5 projects. Apply to design or computer programs.","Earn the degree or build your skills and portfolio, and look for internships."],
  apply:"If you like graphic design, look here too. The skills overlap and the pay is much higher."},
-{id:"data",name:"Data scientist",pay:120000,yr:2025,paths:["college"],pathText:"Bachelor's degree in math, statistics or computer science. Many have a master's degree.",env:["desk"],set:"office",shirt:"#4A5FA5",
+{id:"data",name:"Data scientist",fp:{g:35,per:"2025–35",src:"BLS fastest-growing occupations"},pay:120000,yr:2025,paths:["college"],pathText:"Bachelor's degree in math, statistics or computer science. Many have a master's degree.",env:["desk"],set:"office",shirt:"#4A5FA5",
  blurb:"You dig through huge amounts of information to answer questions and predict what will happen next.",
  day:[["9:00 AM","The question",[["Get a question: why are customers leaving?","plan"],["Pull the data you need","tech"],["Work at a computer all day","desk"]]],
  ["10:30 AM","Clean up",[["Fix messy, missing data","detail"],["Write code to sort millions of rows","tech"],["Use statistics","math"]]],
@@ -649,7 +651,7 @@ var CAREERS=[
  skills:["Precision","Compassion","Physics and anatomy","Emotional steadiness"],
  steps:["Take biology, physics and algebra. Volunteer at a hospital.","Apply to accredited radiation therapy programs. There are not many, so look early.","Finish the degree and clinical hours, then pass the certification exam."],
  apply:"This is one of the best-paid jobs you can get with a two-year degree."},
-{id:"ota",name:"Occupational therapy assistant",pay:71000,yr:2025,paths:["short"],pathText:"Associate degree from an accredited program, then a license.",env:["people","move","hands"],set:"gym",shirt:"#C06A3A",
+{id:"ota",name:"Occupational therapy assistant",fp:{g:21,per:"2025–35",src:"BLS fastest-growing occupations"},pay:72000,yr:2025,paths:["short"],pathText:"Associate degree from an accredited program, then a license.",env:["people","move","hands"],set:"gym",shirt:"#C06A3A",
  blurb:"You help people relearn everyday tasks after an injury or illness, and help kids build skills for school.",
  day:[["8:00 AM","Plan the day",[["Go over today's patients with the occupational therapist","team"],["Set up equipment and activities","plan"],["Be on your feet and moving","move"]]],
  ["9:30 AM","Rehab",[["Help a stroke survivor practice getting dressed","care"],["Teach someone to cook with one hand","hands"],["Cheer on small wins","lead"]]],
@@ -847,7 +849,7 @@ var CAREERS=[
  skills:["Following safety rules","Teamwork","Paying attention for long hours","Being okay with odd schedules"],
  steps:["Take math and any shop classes. Get your driver's license.","Look up railroad companies near you and how they hire conductor trainees.","Graduate, pass the hiring tests and medical exam, and start paid training."],
  apply:"Honest note: many freight conductors are on call, so you may be called in at any hour and spend nights away from home."},
-{id:"safety",name:"Workplace safety technician",pay:62000,yr:2025,paths:["earn","short"],pathText:"A high school diploma and on-the-job training, or a 1- or 2-year safety program. Certifications help you move up.",env:["move","people","travel"],sets:["site","warehouse","site","office"],hat:"#F4B321",shirt:"#D9822B",
+{id:"safety",name:"Workplace safety technician",fp:{g:19,per:"2025–35",src:"BLS fastest-growing occupations"},pay:62000,yr:2025,paths:["earn","short"],pathText:"A high school diploma and on-the-job training, or a 1- or 2-year safety program. Certifications help you move up.",env:["move","people","travel"],sets:["site","warehouse","site","office"],hat:"#F4B321",shirt:"#D9822B",
  blurb:"You keep workers from getting hurt. You inspect worksites, test for dangers like noise or fumes, and teach safety.",
  day:[["7:00 AM","Safety talk",[["Lead a 10-minute safety talk with a crew","lead"],["Explain how to wear a harness the right way","people"],["Answer questions from new workers","people"]]],
  ["9:00 AM","Walk the site",[["Look for missing guardrails and loose cables","detail"],["Test the air for dust or fumes","tech"],["Ask a worker to stop an unsafe job","rush"]]],
@@ -865,7 +867,7 @@ var CAREERS=[
  skills:["Reading gauges and controls","Mechanical know-how","Staying calm","Following procedures"],
  steps:["Take algebra, physics and any shop or electronics classes.","Look at power plant technology programs and utility company apprenticeships near you.","Graduate, get hired as a plant helper or trainee, and learn on the job."],
  apply:"Plants run day and night, so expect rotating shifts. The number of jobs is expected to shrink a bit, so look at several utilities."},
-{id:"millw",name:"Industrial maintenance mechanic",pay:65000,yr:2025,paths:["earn","short"],pathText:"Paid on-the-job training or an apprenticeship of up to 4 years. Some take a 2-year industrial maintenance program first.",env:["hands","move"],sets:["warehouse","control","warehouse","office"],hat:"#F4B321",shirt:"#56697A",
+{id:"millw",name:"Industrial maintenance mechanic",fp:{g:18,per:"2025–35",src:"BLS fastest-growing occupations"},pay:65000,yr:2025,paths:["earn","short"],pathText:"Paid on-the-job training or an apprenticeship of up to 4 years. Some take a 2-year industrial maintenance program first.",env:["hands","move"],sets:["warehouse","control","warehouse","office"],hat:"#F4B321",shirt:"#56697A",
  blurb:"You keep factory machines running: robots, conveyor belts and packaging lines. When a line stops, everyone calls you.",
  day:[["6:00 AM","Start of shift",[["Check the list of machines that broke overnight","plan"],["Grease and tighten parts on a schedule","hands"],["Read a machine's manual and diagrams","detail"]]],
  ["9:00 AM","Line down!",[["A conveyor stops and the whole factory waits","rush"],["Find the broken sensor","fix"],["Swap it out and test it","hands"]]],
@@ -1126,7 +1128,7 @@ var CAREERS=[
  skills:["Biology and chemistry","Patience with failed experiments","Statistics","Writing"],
  steps:["Take biology, chemistry and statistics. Try science fair or a summer research program.","Look for colleges where undergraduates can work in research labs.","Graduate, do lab research in college, then apply to Ph.D. or medical programs."],
  apply:"Honest note: the path is long, and research jobs depend on grant money. Lab technicians and research assistants work in labs with a bachelor's degree."},
-{id:"epi",name:"Epidemiologist",pay:87000,yr:2025,paths:["college"],wait:6,chip:"College plus master's degree",pathText:"A bachelor's degree, then a master's in public health or epidemiology. About 6 years in all.",env:["desk","people"],set:"office",hat:"#3F78B5",shirt:"#3F78B5",
+{id:"epi",name:"Epidemiologist",fp:{g:19,per:"2025–35",src:"BLS fastest-growing occupations"},pay:87000,yr:2025,paths:["college"],wait:6,chip:"College plus master's degree",pathText:"A bachelor's degree, then a master's in public health or epidemiology. About 6 years in all.",env:["desk","people"],set:"office",hat:"#3F78B5",shirt:"#3F78B5",
  blurb:"You're a disease detective. You track how illnesses spread and figure out how to stop outbreaks.",
  day:[["8:30 AM","Outbreak alert",[["A hospital reports 30 people sick after a festival","rush"],["Plan how to find the cause","plan"],["Call the hospital for details","people"]]],
  ["10:30 AM","Investigating",[["Interview sick people about what they ate","people"],["Map where each person lives","tech"],["Look for a pattern","fix"]]],
@@ -1216,7 +1218,7 @@ var CAREERS=[
  skills:["Steady hands","Comfort with heights","Math","Clear communication"],
  steps:["Take math and physics, and shop if you can.","Look into operating engineers apprenticeships and crane operator certification programs.","Graduate, start as an oiler or helper, and earn your crane certification."],
  apply:"Pay is highest in big cities and at ports. Some figures here come from a site that republishes government data."},
-{id:"mhc",name:"Mental health counselor",pay:59000,yr:2025,paths:["college"],wait:6,chip:"College plus master's degree",pathText:"A bachelor's degree, then a master's in counseling and supervised hours for a license. Addiction counselors can start with less school in some states.",env:["people","desk"],set:"office",hat:"#7A5BA6",shirt:"#7A5BA6",
+{id:"mhc",name:"Mental health counselor",fp:{g:18,per:"2025–35",src:"BLS fastest-growing occupations"},pay:59000,yr:2025,paths:["college"],wait:6,chip:"College plus master's degree",pathText:"A bachelor's degree, then a master's in counseling and supervised hours for a license. Addiction counselors can start with less school in some states.",env:["people","desk"],set:"office",hat:"#7A5BA6",shirt:"#7A5BA6",
  blurb:"You help people work through problems like stress, depression, anxiety and addiction.",
  day:[["9:00 AM","First session",[["Listen to a client talk about a hard week","care"],["Ask questions that help them think","people"],["Teach a breathing skill for anxiety","care"]]],
  ["11:00 AM","Group session",[["Lead a support group for people in recovery","lead"],["Keep everyone feeling safe","care"],["Notice who is struggling","detail"]]],
@@ -1404,7 +1406,195 @@ var CAREERS=[
  ["10:30 PM","Load-out",[["Pack up the gear","move"],["Label what needs repair","plan"],["Head home after a long day","move"]]]],
  skills:["Electronics","Staying calm live","Teamwork","Fixing problems fast"],
  steps:["Run sound or lights for school plays, assemblies or your place of worship.","Look into audio, video or broadcast programs at community colleges and technical schools.","Graduate and apply to venues, TV stations, event companies and stagehand unions."],
- apply:"Hours follow the events, so nights and weekends are common. Jobs are expected to grow about as fast as average."}
+ apply:"Hours follow the events, so nights and weekends are common. Jobs are expected to grow about as fast as average."},
+{id:"farrier",name:"Farrier",fp:{g:null,per:"",src:"No BLS projection",note:"Hands-on work with live animals that machines can't do"},pay:0,yr:2025,src:"Source: American Farriers Journal, 2026 Farrier Business Practices Survey. This is an industry survey, not government data.",paths:["short","earn"],wait:1,chip:"Farrier school, then an apprenticeship",pathText:"Farrier school (a few weeks to about 9 months), then usually an apprenticeship with an experienced farrier for 1 to 3 years. Certification from the American Farrier's Association is optional but helps.",
+ payLine:"<b>Pay varies a lot.</b> Most farriers run their own business. In a 2026 American Farriers Journal survey, full-time farriers reported about $136,000 a year in gross income, before paying for supplies, a truck, fuel and insurance. Part-time farriers earn much less, and new farriers earn less while they build a client list. The government (BLS) doesn't track farrier pay separately.",
+ env:["out","hands","travel"],sets:["field","field","garage","field"],hat:"#7A4E2D",shirt:"#A0522D",
+ blurb:"You take care of horses' hooves: trimming them, and shaping and fitting horseshoes. You drive from farm to farm, and you're your own boss.",
+ day:[["7:00 AM","On the road",[["Load your truck with tools and steel shoes","plan"],["Drive to the first barn of the day","travel"],["Text clients to confirm visits","people"]]],
+ ["8:30 AM","Trimming",[["Calm a nervous horse before you start","animal"],["Trim and balance each hoof","detail"],["Work bent over, outside in all weather","out"]]],
+ ["11:00 AM","Shoeing",[["Heat and hammer a shoe to fit one hoof","hands"],["Fit a special shoe for a lame horse","fix"],["Talk with the horse's vet about the plan","team"]]],
+ ["2:00 PM","Business",[["Care for horses at a second farm","animal"],["Bill clients and order supplies","math"],["Teach an owner how to check hooves","people"]]]],
+ skills:["Calm and confident with horses","Physical strength and stamina","Metalwork and tool skills","Running a small business"],
+ steps:["Spend time around horses: 4-H, a riding stable or a barn job. Take metal shop or welding if you can.","Ask a local farrier if you can shadow them. Look up farrier schools endorsed by the American Farrier's Association.","Graduate, go to farrier school, then work as an apprentice before going out on your own."],
+ apply:"Honest note: it's very hard on your back, and horses can kick. But it's hands-on work that machines can't do, so it's very hard to automate."},
+{id:"aco",name:"Animal control officer",fp:{g:7,per:"2025–35",src:"BLS projections, via a secondary source (verify)"},pay:46000,yr:2025,paths:["earn"],wait:0,pathText:"A high school diploma and on-the-job training. Many states require a certification course, and some officers also train in animal first aid.",
+ env:["out","travel","people"],sets:["street","field","vet","office"],hat:"#2F5D8A",shirt:"#3B6E9E",
+ blurb:"You keep people and animals safe in your town. You rescue animals in trouble, catch dangerous or lost ones, and check on animals that may be mistreated.",
+ day:[["8:00 AM","Calls",[["Get the day's list of calls by radio","plan"],["Drive your truck around town","travel"],["Write notes on every stop","write"]]],
+ ["9:30 AM","Rescue",[["Catch a scared, lost dog safely","animal"],["Get a raccoon out of a family's basement","out"],["Comfort a child who was chased by a dog","care"]]],
+ ["12:30 PM","Investigation",[["Check a report of a dog left in a hot car","fix"],["Explain the law to an upset owner","people"],["Take photos as evidence","detail"]]],
+ ["3:00 PM","Shelter",[["Bring an injured cat to the shelter vet","animal"],["Scan a found dog's microchip and call its family","tech"],["Handle an emergency call fast","rush"]]]],
+ skills:["Calm with scared animals","Staying calm with upset people","Knowing animal laws","Writing clear reports"],
+ steps:["Volunteer at an animal shelter. Take biology.","Get your driver's license. Look up your city or county animal control office.","Apply after graduation. You'll be trained on the job, and may take a state certification course."],
+ apply:"Honest note: some days are sad or tense. Jobs are expected to grow, and the work needs a trained person on the scene."},
+{id:"disp",name:"911 dispatcher",fp:{g:4,per:"2025–35",src:"BLS Occupational Outlook Handbook"},pay:53000,yr:2025,paths:["earn"],wait:0,pathText:"A high school diploma, then paid on-the-job training. Many states require certification, like Emergency Medical Dispatcher. Most centers also give a typing test.",
+ env:["desk","people"],sets:["control","control","control","office"],hat:"#1F3B5A",shirt:"#2C4F7C",
+ blurb:"You answer 911 calls and send police, firefighters and ambulances. You may be the first person to help someone on the worst day of their life.",
+ day:[["7:00 AM","Shift start",[["Get updates from the night shift","team"],["Log in to the computer and radio systems","tech"],["Sit at a desk with several screens","desk"]]],
+ ["9:00 AM","Emergency call",[["Calm a caller whose dad collapsed","care"],["Find the exact address fast","rush"],["Talk the caller through CPR until help arrives","care"]]],
+ ["12:00 PM","Busy hours",[["Track where every ambulance is","detail"],["Send the closest fire truck to a car crash","plan"],["Answer a non-emergency call politely","people"]]],
+ ["3:00 PM","Wrap-up",[["Type exact notes on every call","write"],["Talk through a hard call with your team","team"],["Figure out a lost caller's location from clues","fix"]]]],
+ skills:["Staying calm under pressure","Listening carefully","Fast, accurate typing","Doing several things at once"],
+ steps:["Take a first aid and CPR class. Practice your typing.","Volunteer somewhere you answer phones or help the public, like a front desk or a hotline.","Apply to your city or county 911 center after graduation. Training is paid."],
+ apply:"Honest note: shifts include nights, weekends and holidays, and some calls are very hard. New technology helps dispatchers, but a calm human voice is still the heart of the job."},
+{id:"anisci",name:"Animal scientist",fp:{g:6,per:"2025–35",src:"BLS Occupational Outlook Handbook"},pay:69000,yr:2025,paths:["college"],wait:4,pathText:"Bachelor's degree in animal science, biology or a related field. Many research jobs want a master's or doctoral degree.",
+ env:["desk","out"],sets:["field","lab","office","office"],hat:"#5B7F3A",shirt:"#6E9A47",
+ blurb:"You use science to keep farm animals healthy and well cared for, and to make our food safer. You split your time between farms, labs and a computer.",
+ day:[["8:00 AM","Farm visit",[["Check on cows in a feeding study","animal"],["Record how each one is growing","detail"],["Walk the barns and pastures","out"]]],
+ ["10:30 AM","Lab",[["Test feed samples for nutrients","detail"],["Look over animal health data","math"],["Figure out why a test gave strange results","fix"]]],
+ ["1:00 PM","Analysis",[["Run the numbers in a spreadsheet","tech"],["Sit at a computer for a few hours","desk"],["Compare results with last year's","math"]]],
+ ["3:30 PM","Share",[["Write a report for farmers","write"],["Meet with your research team","team"],["Answer a farmer's question about animal welfare","animal"]]]],
+ skills:["Biology and chemistry","Math and data","Caring about animal welfare","Clear writing"],
+ steps:["Take biology, chemistry and math. Join 4-H or FFA if you can.","Look for colleges with animal science programs. Several SUNY schools offer them.","Earn the degree, and do research or summer internships with a professor."],
+ apply:"Jobs are expected to grow faster than average. If you love animals but want a science career that isn't vet school, look here."},
+{id:"freight",name:"Freight forwarder",fp:{g:9,per:"2024–34",src:"BLS projections via O*NET",note:"Booking is increasingly done by software; problem-solving and relationships remain human work"},pay:52000,yr:2025,paths:["earn"],wait:0,pathText:"A high school diploma and on-the-job training. Some have a college degree in logistics or business. Later, you can earn a federal customs broker license.",
+ env:["desk","people"],sets:["office","office","warehouse","office"],hat:"#335C67",shirt:"#4A7C8A",
+ blurb:"You get products from one country to another by ship, plane and truck. You work with companies, customs officers and shippers around the world.",
+ day:[["8:00 AM","Overnight news",[["Read emails from partners in China and Germany","world"],["Check which ships are delayed","detail"],["Work at a computer most of the day","desk"]]],
+ ["10:00 AM","Book a shipment",[["Compare the price of a plane vs. a ship","math"],["Book space on a container ship","tech"],["Fill out customs forms exactly right","detail"]]],
+ ["1:00 PM","Problem",[["A shipment is stuck at a port","rush"],["Call the port and find a fix","fix"],["Explain the delay to an upset customer","people"]]],
+ ["3:30 PM","Plan ahead",[["Plan routes for next week's orders","plan"],["Learn another country's import rules","world"],["Check a load with the warehouse crew","team"]]]],
+ skills:["Staying organized","Problem-solving","Communicating with people around the world","Careful paperwork"],
+ steps:["Take math and a world language. Learn spreadsheets.","Get a part-time job in a store's stockroom or shipping area.","Apply to freight and shipping companies after graduation. The Port of New York and New Jersey area has many jobs."],
+ apply:"Jobs are expected to grow much faster than average. Software now handles a lot of the booking, so people who solve problems and build relationships do best. Many move up to logistics coordinator."}
+,
+{id:"hha",name:"Home health aide",pay:36000,yr:2025,paths:["earn","short"],wait:0,fp:{g:18,per:"2025–35",src:"BLS fastest-growing occupations"},pathText:"A high school diploma is common but not always required. Home care agencies that take Medicare need aides to finish formal training and pass a test. In New York, that's a state-approved training program, and many agencies offer it for free.",
+ env:["people","hands","travel"],sets:["street","house","house","house"],hat:"#C46A8A",shirt:"#D77FA1",
+ blurb:"You help older adults and people with disabilities or illnesses live safely at home. You visit clients in their homes and help with daily life.",
+ day:[["8:00 AM","First visit",[["Travel to a client's home","travel"],["Help an older man get washed and dressed","care"],["Check his blood pressure and write it down","detail"]]],
+ ["10:30 AM","Daily life",[["Cook a healthy lunch that fits his diet","hands"],["Remind him to take his medicine","care"],["Chat with him in his first language, Spanish","world"]]],
+ ["1:00 PM","Second visit",[["Help a woman move safely from bed to wheelchair","hands"],["Notice she seems more confused today","fix"],["Call the nurse to report it","team"]]],
+ ["3:30 PM","Wrap-up",[["Write notes on each visit","write"],["Take a client for a walk outside","move"],["Talk with a family about how their mom is doing","people"]]]],
+ skills:["Patience and kindness","Safe lifting and moving","Noticing changes in someone's health","Speaking a second language is a plus"],
+ steps:["Take health classes. Volunteer at a senior center or nursing home.","Look into home health aide training. Some high school career programs and BOCES offer it.","Finish training and certification, then apply to home care agencies. Many aides go on to become nurses."],
+ apply:"Honest note: the pay is low, and the work is hard on your body and your heart. But it's one of the fastest-growing jobs in the country, and it's a common first step toward becoming an LPN or RN."},
+{id:"trn",name:"Travel nurse",pay:98000,yr:2025,paths:["short","college"],wait:4,fp:{g:6,per:"2025–35",src:"BLS Occupational Outlook Handbook (registered nurses)"},chip:"Nursing degree, then 1 to 2 years as a nurse",pathText:"First become a registered nurse: a 2-year associate degree or a 4-year bachelor's degree in nursing, then the license exam. Most travel nurse agencies want 1 to 2 years of hospital experience before your first travel job.",
+ payLine:"<b>About $98,000 a year</b> is the typical (median) U.S. pay for registered nurses. Travel nurses are often paid more, partly through money for housing and travel. Pay changes a lot by place and season, and there may be unpaid gaps between contracts.",
+ src:"Source: U.S. Bureau of Labor Statistics, May 2025 (all registered nurses), rounded. BLS doesn't track travel nurses separately.",
+ env:["travel","people","hands"],sets:["street","clinic","clinic","house"],hat:"#3A7CA5",shirt:"#4A90B8",
+ blurb:"You're a registered nurse who takes short jobs, usually about 13 weeks, at hospitals that need help. Then you move on to a new city.",
+ day:[["7:00 AM","New city",[["Find your way to the hospital you joined last week","travel"],["Get to know a new team of nurses","team"],["Learn this hospital's computer system fast","tech"]]],
+ ["9:00 AM","Patient care",[["Care for four patients after surgery","care"],["Work out the right medicine dose","math"],["Change a wound dressing","hands"]]],
+ ["1:00 PM","Busy floor",[["A patient's heart rate jumps","rush"],["Call the doctor and act fast","care"],["Explain a new medicine to a worried family","people"]]],
+ ["6:00 PM","After work",[["Write careful notes for the next nurse","write"],["Explore your new city","travel"],["Plan your next contract, maybe in another state","plan"]]]],
+ skills:["Nursing skills and judgment","Adapting quickly to new places","Staying calm in emergencies","Math for medicine doses"],
+ steps:["Take biology, chemistry and math. Volunteer at a hospital.","Apply to nursing programs: a 2-year associate degree or a 4-year bachelor's degree.","Become a registered nurse, work 1 to 2 years in a hospital, then sign with a travel nurse agency."],
+ apply:"Honest note: you're often far from family and friends, and every new hospital means learning fast. Nursing jobs are expected to grow faster than average."}
+,
+{id:"tour",name:"Tour guide",pay:38000,yr:2025,paths:["earn"],wait:0,fp:{g:8,per:"2024–34",src:"BLS Occupational Outlook Handbook"},pathText:"A high school diploma and on-the-job training. Some places require a license; New York City requires one for paid sightseeing guides. Speaking another language is a big plus.",
+ env:["out","people","travel"],sets:["street","field","field","street"],hat:"#E07B39",shirt:"#F28C45",
+ blurb:"You lead groups through cities, parks or nature areas and teach them what makes each place special. Many guides speak more than one language.",
+ day:[["8:00 AM","Get ready",[["Check the weather and plan the route","plan"],["Pack a first aid kit and water","care"],["Meet a group of visitors from Brazil and Japan","world"]]],
+ ["9:30 AM","Morning tour",[["Lead the group along a trail or through the city","out"],["Tell the story of this place","people"],["Explain things in Spanish and Portuguese","world"]]],
+ ["12:00 PM","Wildlife stop",[["Point out a hawk's nest and explain it","animal"],["Help a hiker who twisted an ankle","care"],["Keep 20 people together and on time","lead"]]],
+ ["3:00 PM","Second tour",[["Walk most of the afternoon","move"],["Answer lots of questions with a smile","people"],["Head to a different site tomorrow","travel"]]]],
+ skills:["Public speaking and storytelling","Speaking another language","Keeping a group safe","Knowing your history or nature"],
+ steps:["Take a world language and history. Volunteer as a guide at a museum, park or your school's open house.","Learn first aid and CPR. Look up guide licenses where you live.","Apply to tour companies, parks and museums. Guides who specialize in nature, history or food stand out."],
+ apply:"Honest note: pay is low at first and some work is seasonal. Jobs are expected to grow much faster than average, and in-person guiding is hard to replace with technology."}
+,
+{id:"np",name:"Nurse practitioner",pay:132000,yr:2025,paths:["college"],wait:7,fp:{g:41,per:"2025–35",src:"BLS fastest-growing occupations"},chip:"College plus graduate school",pathText:"Become a registered nurse first (usually a bachelor's degree in nursing) and work as a nurse. Then earn a master's or doctoral degree as a nurse practitioner and pass a national certification exam. About 6 to 8 years in all.",
+ env:["people","hands"],set:"clinic",hat:"#2E7D6B",shirt:"#3A9580",
+ blurb:"You're an advanced nurse who can examine patients, figure out what's wrong, order tests and prescribe medicine. Many nurse practitioners care for their own patients, much like a doctor.",
+ day:[["8:00 AM","Clinic opens",[["Review today's patients and their test results","detail"],["Meet with the clinic team","team"],["Answer messages from patients","tech"]]],
+ ["9:00 AM","Exams",[["Examine a child with an ear infection","care"],["Figure out what's causing a man's chest pain","fix"],["Prescribe the right medicine and dose","math"]]],
+ ["1:00 PM","Teaching",[["Help a teen with diabetes plan meals","people"],["Explain a diagnosis in plain words","people"],["Give vaccines","hands"]]],
+ ["4:00 PM","Wrap-up",[["Write careful notes on each visit","write"],["Call a patient with good news","care"],["Plan follow-up care","plan"]]]],
+ skills:["Science and medicine","Careful decision-making","Explaining things clearly","Caring for people"],
+ steps:["Take biology, chemistry and math. Volunteer at a hospital or clinic.","Apply to bachelor's degree programs in nursing.","Become a registered nurse, get experience, then apply to a nurse practitioner graduate program."],
+ apply:"BLS projects this to be the fastest-growing job in the country. It takes years of school, but you can work and earn as a registered nurse along the way."},
+{id:"solar",name:"Solar panel installer",pay:53000,yr:2025,paths:["earn","short"],wait:0,fp:{g:37,per:"2025–35",src:"BLS Occupational Outlook Handbook",note:"Growth depends partly on energy prices and government policy, which can change"},pathText:"A high school diploma and on-the-job training, often up to a year. Some installers take a short course at a community college or technical school, or join an apprenticeship.",
+ env:["out","hands","travel"],sets:["street","house","site","house"],hat:"#F2B705",shirt:"#E8A317",
+ blurb:"You install solar panels on roofs and in big solar fields, and connect them so buildings can run on sunlight.",
+ day:[["7:00 AM","Job site",[["Ride with the crew to a new house","travel"],["Check the plan for where the panels go","plan"],["Put on a safety harness","high"]]],
+ ["8:30 AM","On the roof",[["Bolt metal racks to the roof","hands"],["Lift panels that weigh up to 60 pounds","move"],["Work outside in the sun","out"]]],
+ ["12:30 PM","Wiring",[["Connect the panels to the inverter","tech"],["Measure voltage to test each row","math"],["Find out why one panel isn't working","fix"]]],
+ ["3:00 PM","Finish",[["Show the homeowner the app that tracks their power","people"],["Clean up the site with the crew","team"],["Take photos for the inspector","detail"]]]],
+ skills:["Comfortable working up high","Basic electrical skills","Physical strength","Working safely as a team"],
+ steps:["Take math, physics and any shop or electrical classes.","Look for a summer job with a roofing or construction crew. Look up solar training programs.","Apply to solar companies or an electrical apprenticeship after graduation."],
+ apply:"Honest note: it's physical work on hot roofs. Many installers go on to become electricians, which pays more. Growth depends partly on energy prices and government policy."},
+{id:"pta",name:"Physical therapist assistant",pay:68000,yr:2025,paths:["short"],wait:2,fp:{g:23,per:"2025–35",src:"BLS fastest-growing occupations"},pathText:"An associate degree from an accredited physical therapist assistant program (about 2 years), then a state license or certification exam.",
+ env:["people","move","hands"],set:"gym",hat:"#3B82A0",shirt:"#4C97B8",
+ blurb:"You help people recover from injuries and surgery by guiding them through exercises, stretches and treatments planned by a physical therapist.",
+ day:[["8:00 AM","Morning patients",[["Help a runner stretch after knee surgery","hands"],["Cheer on an older woman learning to walk again","care"],["Stay on your feet all day","move"]]],
+ ["10:30 AM","Treatments",[["Count reps and track progress","math"],["Change an exercise that hurts","fix"],["Teach a patient exercises to do at home","people"]]],
+ ["1:00 PM","Team",[["Update the physical therapist on each patient","team"],["Write notes on each visit","write"],["Set up equipment for the next session","plan"]]],
+ ["3:00 PM","Afternoon",[["Work with a teen athlete after an injury","care"],["Use heat and ice treatments","hands"],["Celebrate a patient's first steps without a walker","people"]]]],
+ skills:["Encouraging people","Anatomy and movement","Physical stamina","Careful note-taking"],
+ steps:["Take biology and health classes. Play a sport or volunteer at a rehab center.","Look for accredited physical therapist assistant programs at community colleges.","Earn the associate degree, pass the license exam and apply to clinics and hospitals."],
+ apply:"It's a 2-year path into a well-paid, fast-growing health job. Some assistants later go back to school to become physical therapists."},
+{id:"psytech",name:"Psychiatric technician",pay:45000,yr:2025,paths:["earn","short"],wait:1,fp:{g:22,per:"2025–35",src:"BLS fastest-growing occupations"},pathText:"Requirements vary by state. Some jobs need a certificate or associate degree, and some states require a license. Psychiatric aides can start with a high school diploma and on-the-job training.",
+ env:["people","move"],set:"clinic",hat:"#6B5B95",shirt:"#7E6CA8",
+ blurb:"You care for people with mental health conditions or developmental disabilities in hospitals and treatment centers. You help them stay safe and work toward getting better.",
+ day:[["7:00 AM","Shift start",[["Hear updates from the night staff","team"],["Check each patient's blood pressure","detail"],["Help patients get ready for the day","care"]]],
+ ["9:30 AM","Group",[["Lead a group activity","lead"],["Listen to a patient who is upset","people"],["Notice a change in someone's mood","fix"]]],
+ ["1:00 PM","Care",[["Hand out medicine as the nurse directs","detail"],["Help calm a tense situation","rush"],["Walk with patients outside","move"]]],
+ ["3:00 PM","Notes",[["Write down what you observed","write"],["Talk with the treatment team","team"],["Encourage a patient who had a good day","care"]]]],
+ skills:["Patience and calm","Listening","Noticing changes in behavior","Teamwork"],
+ steps:["Take psychology and health classes. Volunteer with a peer support or mental health group.","Look into psychiatric technician or human services certificate programs.","Get any state license you need, then apply to hospitals and treatment centers."],
+ apply:"Honest note: the work can be emotionally hard, and patients can sometimes become aggressive. Mental health care is one of the fastest-growing areas, and this job can lead to nursing or counseling."},
+{id:"hsm",name:"Health services manager",pay:124000,yr:2025,paths:["college"],wait:4,fp:{g:24,per:"2025–35",src:"BLS fastest-growing occupations"},pathText:"A bachelor's degree in health administration, business or a related field. Many also have a master's degree and work experience in health care.",
+ env:["desk","people"],set:"office",hat:"#2F4F6F",shirt:"#3D6286",
+ blurb:"You run part of a hospital, clinic or nursing home: the staff, budgets and schedules, so doctors and nurses can focus on patients.",
+ day:[["8:00 AM","Plan",[["Check how many patients came in overnight","math"],["Make sure enough nurses are scheduled","plan"],["Work at a computer for part of the day","desk"]]],
+ ["10:00 AM","Lead",[["Run a meeting with department leaders","lead"],["Solve a staffing shortage","fix"],["Interview a new nurse manager","people"]]],
+ ["1:00 PM","Budget",[["Review the clinic's spending","math"],["Choose new medical software","tech"],["Make sure the clinic follows health laws","detail"]]],
+ ["3:30 PM","Improve",[["Read patient survey results","detail"],["Plan a way to shorten wait times","plan"],["Write a report for the hospital board","write"]]]],
+ skills:["Leadership","Budgets and math","Problem-solving","Understanding health care"],
+ steps:["Take math, business and health classes. Take on a leadership role in a club or student government.","Apply to colleges with health administration or business programs.","Earn the degree, work in health care, and consider a master's degree."],
+ apply:"Jobs are expected to grow much faster than average as the population ages. Many managers start in other health jobs and move up."},
+{id:"ophtech",name:"Ophthalmic medical technician",pay:46000,yr:2025,paths:["earn","short"],wait:1,fp:{g:21,per:"2025–35",src:"BLS fastest-growing occupations"},pathText:"Many start with a high school diploma and on-the-job training at an eye doctor's office. Others take a 1- or 2-year certificate or associate degree program. Certification exams help you move up.",
+ env:["people","hands"],sets:["clinic","scan","clinic","clinic"],hat:"#1E88A8",shirt:"#2A9DC0",
+ blurb:"You help eye doctors (ophthalmologists) care for patients. You run vision tests, use special eye cameras, and get patients ready for exams and surgery.",
+ day:[["8:00 AM","Patients",[["Ask a patient about their health history","people"],["Test how well someone can see","detail"],["Put in eye drops","hands"]]],
+ ["10:00 AM","Testing",[["Take pictures of the back of the eye","tech"],["Measure eye pressure to check for glaucoma","detail"],["Explain a test to a nervous patient","care"]]],
+ ["1:00 PM","Surgery day",[["Get a patient ready for cataract surgery","care"],["Clean and set up tools","hands"],["Help the doctor during a procedure","team"]]],
+ ["3:30 PM","Wrap-up",[["Enter results into the computer","tech"],["Fix a machine that won't calibrate","fix"],["Teach someone how to use their eye drops","people"]]]],
+ skills:["Careful, exact work","Comfort with medical technology","Kindness with patients","Following instructions"],
+ steps:["Take biology and health classes.","Look for a part-time job at an eye doctor's office, and ask about medical assistant or eye care training programs.","Get hired and trained, then earn certification to move up."],
+ apply:"Jobs are expected to grow much faster than average as more people need eye care. It's one of the quickest ways into health care."},
+{id:"airs",name:"Computer and AI research scientist",pay:140000,yr:2025,paths:["college"],wait:6,fp:{g:22,per:"2025–35",src:"BLS fastest-growing occupations"},chip:"College plus graduate school",pathText:"A bachelor's degree in computer science, math or a related field, and usually a master's or doctoral degree. Strong math and programming skills matter most.",
+ env:["desk"],sets:["office","server","office","office"],hat:"#4A3F8C",shirt:"#5B50A3",
+ blurb:"You invent new ways for computers to learn and solve problems, from artificial intelligence to faster software. You test ideas, write code and share what you discover.",
+ day:[["9:00 AM","Ideas",[["Read new research papers","detail"],["Sketch an idea for a better AI model","plan"],["Sit at a computer much of the day","desk"]]],
+ ["10:30 AM","Build",[["Write code to test your idea","tech"],["Run an experiment on powerful computers","tech"],["Use statistics to check the results","math"]]],
+ ["1:30 PM","Problem",[["Figure out why the model made mistakes","fix"],["Check that the AI treats people fairly","detail"],["Brainstorm with your research team","team"]]],
+ ["3:30 PM","Share",[["Write up what you found","write"],["Present results to engineers","people"],["Plan the next experiment","plan"]]]],
+ skills:["Advanced math","Programming","Problem-solving","Clear writing"],
+ steps:["Take the most advanced math and computer science classes you can. Join a coding or robotics club.","Build your own projects and enter science or coding competitions.","Major in computer science or math, do research with a professor, then go to graduate school."],
+ apply:"Jobs are expected to grow much faster than average as AI spreads. It's one of the highest-paying science careers, and it takes a lot of math."}
+,
+{id:"has",name:"Hearing aid specialist",pay:65000,yr:2025,paths:["earn","short"],wait:1,fp:{g:19,per:"2025–35",src:"BLS fastest-growing occupations"},pathText:"A high school diploma, then supervised training on the job or a 1- to 2-year program, and a state license exam. In most states you need a license before you can work on your own.",
+ env:["people","hands"],set:"clinic",hat:"#B5651D",shirt:"#C97A2F",
+ blurb:"You help people hear better. You test their hearing, help them choose hearing aids, and fit and adjust the hearing aids so they work just right.",
+ day:[["9:00 AM","Hearing test",[["Run a hearing test in a quiet booth","detail"],["Explain the results in plain words","people"],["Look inside the ear with a light","care"]]],
+ ["10:30 AM","Fitting",[["Make a mold of a patient's ear","hands"],["Program a hearing aid on the computer","tech"],["Adjust the sound until it feels right","fix"]]],
+ ["1:00 PM","Follow-up",[["Help a grandmother hear her grandkids again","care"],["Fix a hearing aid that's whistling","fix"],["Clean and repair a small device","hands"]]],
+ ["3:30 PM","Wrap-up",[["Write notes on each patient","write"],["Teach a family how to help","people"],["Order parts and supplies","plan"]]]],
+ skills:["Patience with older adults","Careful, exact work","Comfort with technology","Explaining things clearly"],
+ steps:["Take biology, physics and health classes. Volunteer with older adults.","Look up your state's hearing aid license rules and training programs.","Get hired as a trainee or finish a program, then pass the state license exam."],
+ apply:"Jobs are expected to grow much faster than average as more people live longer. You can start without a 4-year degree, and you'll see people's lives change."},
+{id:"ohs",name:"Occupational health and safety specialist",pay:90000,yr:2025,paths:["college"],wait:4,fp:{g:18,per:"2025–35",src:"BLS fastest-growing occupations"},pathText:"A bachelor's degree in occupational health and safety or a related science, like biology or chemistry. Some jobs need a master's degree. Certifications, like Certified Safety Professional, come later with experience.",
+ env:["travel","people","desk"],sets:["site","site","office","office"],hat:"#E0A800",shirt:"#F0B90B",
+ blurb:"You keep workers safe and healthy. You inspect workplaces, test for dangers like chemicals and noise, and design ways to prevent injuries.",
+ day:[["8:00 AM","Inspection",[["Walk through a factory looking for hazards","travel"],["Test the air for harmful chemicals","detail"],["Measure how loud the machines are","math"]]],
+ ["10:30 AM","Investigation",[["Find out why a worker got hurt","fix"],["Interview the crew about what happened","people"],["Take photos and notes","write"]]],
+ ["1:00 PM","Plan",[["Write a safety plan to stop it from happening again","plan"],["Check that the company follows safety laws","detail"],["Work at a computer for part of the day","desk"]]],
+ ["3:00 PM","Train",[["Teach workers how to use safety gear","lead"],["Meet with managers about changes","team"],["Plan next week's site visits","plan"]]]],
+ skills:["Science and math","Investigating problems","Teaching and explaining","Knowing safety laws"],
+ steps:["Take biology, chemistry and math. Join a science or environmental club.","Look for colleges with occupational safety, environmental health or public health programs.","Earn the degree, do an internship, and work toward a safety certification."],
+ apply:"Jobs are expected to grow much faster than average. If you like the workplace safety technician job, this is the next step up, with higher pay."},
+{id:"hprof",name:"College health sciences professor",pay:107000,yr:2025,paths:["college"],wait:8,fp:{g:18,per:"2025–35",src:"BLS fastest-growing occupations"},chip:"College plus graduate school",pathText:"Usually a doctoral or professional degree in a health field (like a PhD, MD, PharmD or DPT), plus work experience. Some community colleges hire teachers with a master's degree.",
+ env:["people","desk"],sets:["class","lab","office","class"],hat:"#5C4B8A",shirt:"#6E5CA0",
+ blurb:"You teach college students who are training to become doctors, therapists, pharmacists, lab scientists and other health workers. Many professors also do research or still see patients.",
+ day:[["9:00 AM","Teach",[["Give a lecture on how the heart works","people"],["Answer students' questions","people"],["Show a video of a real procedure","tech"]]],
+ ["11:00 AM","Lab",[["Coach students practicing a skill on a dummy","hands"],["Correct a student's technique","fix"],["Keep the lab safe and organized","detail"]]],
+ ["1:30 PM","Research",[["Analyze data from a health study","math"],["Write part of a research paper","write"],["Meet with your research team","team"]]],
+ ["4:00 PM","Mentor",[["Grade exams","detail"],["Advise a student about their career","care"],["Plan next week's lessons","plan"]]]],
+ skills:["Deep knowledge of a health field","Teaching and explaining","Research and writing","Mentoring students"],
+ steps:["Take science and health classes. Tutor classmates to practice teaching.","Go to college for a health career, like nursing, pharmacy or physical therapy.","Work in your field, earn an advanced degree, then apply to teach at a college."],
+ apply:"Jobs are expected to grow much faster than average because colleges need more teachers to train health workers. It's a long path, so many professors start in a health job first."}
+
 ];
 CAREERS.forEach(function(c){c.traits={};c.tn=0;c.day.forEach(function(m){m[2].forEach(function(b){c.traits[b[1]]=(c.traits[b[1]]||0)+1;c.tn++;});});if(c.wait==null)c.wait=c.paths.indexOf("earn")>-1?0:(c.paths.indexOf("short")>-1?2:4);});
 var BY={};CAREERS.forEach(function(c){BY[c.id]=c;});
@@ -1547,12 +1737,21 @@ function vQ2(){return '<div class="step">Question 2 of 3</div><h2>After high sch
 function vQ3(){return '<div class="step">Question 3 of 3</div><h2>What matters most to you in a job?</h2><div class="opts two">'+MATTER.map(function(e){return opt("matter",e[0],e[1],e[2],S.matter===e[0]);}).join("")+'</div><div class="row"><button class="link" data-act="go" data-v="q2">Back</button></div>';}
 function jobCard(c){var r=why(c),saved=S.saved.indexOf(c.id)>-1;
  return '<article class="card job"><h3>'+c.name+(saved?' <span class="chip">Kept</span>':'')+'</h3><p>'+c.blurb+'</p><div class="chips"><span class="chip pay">About '+payTxt(c)+'</span><span class="chip">'+(c.chip||c.paths.map(function(p){return PATHS[p];}).join(" or "))+'</span></div>'+(r.length?'<p class="small muted">Fits you: '+r.join(", ")+'</p>':'')+'<div class="row wrap"><button class="go sun" data-act="try" data-v="'+c.id+'">Try a day</button><button class="ghost" data-act="dismiss" data-v="'+c.id+'">Not for me</button>'+(saved?'<button class="ghost on" data-act="unsave" data-v="'+c.id+'" aria-pressed="true">✓ On my report</button>':'<button class="ghost" data-act="save" data-v="'+c.id+'">Add to my report</button>')+'</div></article>';}
+/* Desk + animals: a combination with no good future-proof jobs. Shown when no job matches every answer. */
+function daGap(env,path,mats){if(env.indexOf("desk")<0||mats.indexOf("animal")<0)return false;return !CAREERS.some(function(c){return envOK(c,env)&&(!path||path==="unsure"||c.paths.indexOf(path)>-1)&&mats.some(function(k){return wantOK(c,k);});});}
+var DA_JOBS="front-desk jobs at a vet's office or animal shelter, and cashier jobs at pet stores";
+var DA_WHY="are expected to shrink as computers and AI take over phones, scheduling and checkout. They also usually pay less than $20 an hour.";
+var DA_SRC='<p class="small muted">Based on U.S. Bureau of Labor Statistics job projections for 2025 to 2035 and May 2025 pay data.</p>';
+function daNote(who){var k=who==="parent"?kid():who==="teacher"?tNm():"";
+ var p2=who==="parent"?"If "+k+" is set on this, talk with their school's transition coordinator. They can help plan a path.":who==="teacher"?"If "+k+" is committed to this combination, connect them with the school's transition coordinator and note it for the IEP team.":"If this is what you really want, talk with your school's transition coordinator. They can help you plan a path.";
+ var p3=who==="parent"?"<b>But first, encourage "+k+" to try a day in one of the jobs below.</b> They may fit "+k+"'s interests.":who==="teacher"?"<b>First, invite "+k+" to try a day in one of the jobs below.</b> They may fit "+tPoss()+" interests.":"<b>But first, try a day in one of the jobs below.</b> They might fit what you're looking for.";
+ return '<div class="card danote" role="note"><h3>🐾 Desk work + animals is a tough combination</h3><p>Most jobs that mix desk work and animals, like '+DA_JOBS+', '+DA_WHY+'</p><p>'+p2+'</p><p>'+p3+'</p>'+DA_SRC+'</div>';}
 function stableList(base,shown){var ids={};base.forEach(function(c){ids[c.id]=1;});var keep=shown.filter(function(id){return ids[id];}),k={};keep.forEach(function(id){k[id]=1;});return keep.map(function(id){return BY[id];}).concat(base.filter(function(c){return !k[c.id];}));}
 function vMatches(){S.shown=S.shown||[];var l=stableList(ranked(),S.shown),n=Object.keys(S.fb).length,pages=Math.max(1,Math.ceil(l.length/3));if(S.page>=pages)S.page=0;var show=l.slice(S.page*3,S.page*3+3),lk=likes(1).slice(0,3),dl=likes(-1).slice(0,2);show.forEach(function(c){if(S.shown.indexOf(c.id)<0)S.shown.push(c.id);});
- var nq=sQs().length,part=nq&&show.some(function(c){return sFit(c)<nq;}),full=nq?l.filter(function(c){return sFit(c)===nq;}).length:0,fitNote=part?'<p class="note">'+(full===0?'Try a Day doesn\'t have a job yet that matches all of your answers. These come closest, starting with what matters most to you.':S.page===0?'Only '+full+' job'+(full===1?'':'s')+' match all of your answers so far. The others here come closest, starting with what matters most to you.':'You\'ve seen every job that matches all of your answers. These come closest, starting with what matters most to you.')+'</p>':'';
+ var nq=sQs().length,part=nq&&show.some(function(c){return sFit(c)<nq;}),full=nq?l.filter(function(c){return sFit(c)===nq;}).length:0,fitNote=part?'<p class="note">'+(full===0?'Try a Day doesn\'t have a job yet that matches all of your answers. These come closest, starting with what matters most to you.':S.page===0?'Only '+full+(full===1?' job matches':' jobs match')+' all of your answers so far. The others here come closest, starting with what matters most to you.':'You\'ve seen every job that matches all of your answers. These come closest, starting with what matters most to you.')+'</p>':'';
  var head=S.research&&n?'<p class="note">Updated from your '+n+' reaction'+(n===1?"":"s")+'. '+(lk.length?'More of: '+lk.map(function(t){return TRAITS[t].toLowerCase();}).join(", ")+'. ':'')+(dl.length?'Less of: '+dl.map(function(t){return TRAITS[t].toLowerCase();}).join(", ")+'.':'')+'</p>':'';
  if(!l.length)return '<h2>You ruled everything out.</h2><p>That tells us something too. Want to bring the jobs back and look again?</p><div class="row"><button class="go" data-act="undismiss">Bring them back</button></div>';
- return '<div class="step">Jobs to look at · '+(S.page+1)+' of '+pages+'</div><h2>'+(S.research?"Here are jobs with more of what you liked.":"Here are three to start with.")+'</h2><div class="row"><div class="seg" role="group" aria-label="Sort"><button data-act="sort" data-v="fit" aria-pressed="'+(S.sort==="fit")+'">Best fit</button><button data-act="sort" data-v="pay" aria-pressed="'+(S.sort==="pay")+'">Pays the most</button><button data-act="sort" data-v="rare" aria-pressed="'+(S.sort==="rare")+'">New to me</button></div></div>'+head+fitNote+show.map(jobCard).join("")+'<div class="row">'+(pages>1?'<button class="go" data-act="more">Show me three more</button>':'')+'<button class="ghost" data-act="go" data-v="search">Search for a specific job</button>'+(n?'<button class="ghost" data-act="research">Search again using my likes</button>':'')+'</div><p class="small muted">Pay is the typical (median) U.S. pay. Half earn more and half earn less, and it changes by city.</p><div class="row"><button class="link" data-act="go" data-v="q3">Back</button></div>';}
+ return '<div class="step">Jobs to look at · '+(S.page+1)+' of '+pages+'</div><h2>'+(S.research?"Here are jobs with more of what you liked.":"Here are three to start with.")+'</h2><div class="row"><div class="seg" role="group" aria-label="Sort"><button data-act="sort" data-v="fit" aria-pressed="'+(S.sort==="fit")+'">Best fit</button><button data-act="sort" data-v="pay" aria-pressed="'+(S.sort==="pay")+'">Pays the most</button><button data-act="sort" data-v="rare" aria-pressed="'+(S.sort==="rare")+'">New to me</button></div></div>'+head+(daGap(S.env,S.path,sMats())?(S.page===0?daNote("student"):''):fitNote)+show.map(jobCard).join("")+'<div class="row">'+(pages>1?'<button class="go" data-act="more">Show me three more</button>':'')+'<button class="ghost" data-act="go" data-v="search">Search for a specific job</button>'+(n?'<button class="ghost" data-act="research">Search again using my likes</button>':'')+'</div><p class="small muted">Pay is the typical (median) U.S. pay. Half earn more and half earn less, and it changes by city.</p><div class="row"><button class="link" data-act="go" data-v="q3">Back</button></div>';}
 var SUGGEST=["Nurse","Electrician","Engineer","Doctor","Game designer","Lawyer","Mechanic","Veterinarian","Chef","Pilot","Firefighter","Military"];
 function suggestList(){return SUGGEST.filter(function(x){var r=gSearch(x);return r.kind==="found"&&BY[r.ids[0]];}).slice(0,8);}
 function vSearch(){var q=S.sq||"",r=q?gSearch(q):null,out="";
@@ -1634,9 +1833,9 @@ function parentCollege(){return '<div class="card"><h3>Help paying for college a
 function collegeFor(gr){return COLLEGE.filter(function(x){return x.g.indexOf(gr)>-1;});}
 function exploreFor(gr){return EXPLORE.filter(function(x){return x.g.indexOf(gr)>-1;});}
 /* Jobs that need global competence: communication and cultural awareness, wide travel, or teams with many immigrant workers */
-var GLOBAL={comm:["teach","hst","sped","presch","counsel","lib","slp","social","mhc","psych","chw","interp","rn","lpn","emt","doc","pa","police","journ","prsm","hr","law","sales","realtor"],
- travel:["fa","pilot","ship","mil","photo","music","actor","athlete","event","log","wild","geo","envsci","epi","mua"],
- imm:["chef","hair","carp","farm","dev","data","hotel","truck"]};
+var GLOBAL={comm:["hprof","np","psytech","disp","freight","teach","hst","sped","presch","counsel","lib","slp","social","mhc","psych","chw","interp","rn","lpn","emt","doc","pa","police","journ","prsm","hr","law","sales","realtor"],
+ travel:["tour","trn","fa","pilot","ship","mil","photo","music","actor","athlete","event","log","wild","geo","envsci","epi","mua"],
+ imm:["hha","chef","hair","carp","farm","dev","data","hotel","truck"]};
 var GLOBAL_SKILL={comm:"Cultural awareness and communicating with people from many backgrounds",travel:"Communicating across cultures and languages",imm:"Working with people from many cultures (a second language is a plus)"};
 function globalType(id){return GLOBAL.comm.indexOf(id)>-1?"comm":GLOBAL.travel.indexOf(id)>-1?"travel":GLOBAL.imm.indexOf(id)>-1?"imm":null;}
 CAREERS.forEach(function(c){var g=globalType(c.id);if(g&&c.skills.indexOf(GLOBAL_SKILL[g])<0)c.skills.push(GLOBAL_SKILL[g]);});
@@ -1844,22 +2043,27 @@ function view(){if(S.mode==="guardian")return gView();if(S.mode==="teacher")retu
 
 /* ---------- Parents and guardians ---------- */
 var CATS=[
- {id:"health",name:"Health care",d:"Caring for patients in hospitals, clinics and offices.",ids:["rn","lpn","mri","sono","rad","dent","resp","ota","pt","pa","emt","onp","cvt","doc","pharm","slp","ptech","dasst","labsci","epi","medsci","mhc","psych","chw","atrain"]},
- {id:"build",name:"Building, fixing and making",d:"Hands-on work building, repairing and running the things everyone relies on.",ids:["elev","line","elec","hvac","plumb","carp","auto","air","wind","cm","cost","ipm","civil","boil","dive","nuke","einsp","windmgr","plant","millw","diesel","iron","safety","meng","fac","surv","heavyeq","crane","truck","robot","cnc"]},
- {id:"tech",name:"Technology and data",d:"Building and protecting the computers, networks and apps behind everything.",ids:["dev","net","sec","data","web","sfx","meng","game","itsup","robot","cnc","techw"]},
- {id:"biz",name:"Business and money",d:"Keeping companies running: money, people, sales and supplies.",ids:["fin","acct","hr","sales","log","law","owner","fac","chef","realtor","actuary","uw","loan","advisor","event","hotel","prsm"]},
- {id:"nature",name:"Animals, nature and the outdoors",d:"Working with animals, land and forests, often outside.",ids:["dvm","vet","train","farm","wild","forest","land","surv","windmgr","envsci","geo"]},
- {id:"world",name:"Travel and the world",d:"Jobs that cross borders, languages and time zones.",ids:["pilot","fa","ship","interp","log","atc","dive","rail","mil","truck"]},
- {id:"serve",name:"Helping and protecting people",d:"Teaching, protecting and supporting people in the community.",ids:["teach","social","fire","police","emt","atc","court","finsp","safety","mil","law","emd","forensic","counsel","mhc","chw"]},
+ {id:"health",name:"Health care",d:"Caring for patients in hospitals, clinics and offices.",ids:["has","hprof","np","pta","psytech","hsm","ophtech","hha","trn","rn","lpn","mri","sono","rad","dent","resp","ota","pt","pa","emt","onp","cvt","doc","pharm","slp","ptech","dasst","labsci","epi","medsci","mhc","psych","chw","atrain"]},
+ {id:"build",name:"Building, fixing and making",d:"Hands-on work building, repairing and running the things everyone relies on.",ids:["ohs","solar","elev","line","elec","hvac","plumb","carp","auto","air","wind","cm","cost","ipm","civil","boil","dive","nuke","einsp","windmgr","plant","millw","diesel","iron","safety","meng","fac","surv","heavyeq","crane","truck","robot","cnc"]},
+ {id:"tech",name:"Technology and data",d:"Building and protecting the computers, networks and apps behind everything.",ids:["airs","dev","net","sec","data","web","sfx","meng","game","itsup","robot","cnc","techw"]},
+ {id:"biz",name:"Business and money",d:"Keeping companies running: money, people, sales and supplies.",ids:["hsm","freight","fin","acct","hr","sales","log","law","owner","fac","chef","realtor","actuary","uw","loan","advisor","event","hotel","prsm"]},
+ {id:"nature",name:"Animals, nature and the outdoors",d:"Working with animals, land and forests, often outside.",ids:["farrier","aco","anisci","dvm","vet","train","farm","wild","forest","land","surv","windmgr","envsci","geo"]},
+ {id:"world",name:"Travel and the world",d:"Jobs that cross borders, languages and time zones.",ids:["tour","trn","freight","pilot","fa","ship","interp","log","atc","dive","rail","mil","truck"]},
+ {id:"serve",name:"Helping and protecting people",d:"Teaching, protecting and supporting people in the community.",ids:["psytech","hha","aco","disp","teach","social","fire","police","emt","atc","court","finsp","safety","mil","law","emd","forensic","counsel","mhc","chw"]},
  {id:"media",name:"Media and communication",d:"News, video, photos, writing and social media.",ids:["journ","prsm","video","photo","techw","editor","avtech","gd","interp","court"]},
- {id:"hosp",name:"Hospitality, recreation and fitness",d:"Events, hotels, food and helping people stay active.",ids:["event","hotel","chef","atrain","fit"]},
- {id:"educ",name:"Education and child care",d:"Teaching, caring for kids, and helping students grow.",ids:["teach","hst","sped","counsel","presch","lib","slp"]},
- {id:"science",name:"Science and research",d:"Labs, experiments and figuring out how the world works.",ids:["chem","labsci","envsci","foodsci","meteo","forensic","geo","medsci","epi","astro","perf","wild"]},
+ {id:"hosp",name:"Hospitality, recreation and fitness",d:"Events, hotels, food and helping people stay active.",ids:["tour","event","hotel","chef","atrain","fit"]},
+ {id:"educ",name:"Education and child care",d:"Teaching, caring for kids, and helping students grow.",ids:["hprof","teach","hst","sped","counsel","presch","lib","slp"]},
+ {id:"science",name:"Science and research",d:"Labs, experiments and figuring out how the world works.",ids:["ohs","airs","anisci","chem","labsci","envsci","foodsci","meteo","forensic","geo","medsci","epi","astro","perf","wild"]},
  {id:"arts",name:"Arts, sports and entertainment",d:"Performing, competing and creating for audiences. Pay ranges widely, and musicians and actors are often paid by the gig.",ids:["music","actor","athlete","mua","sfx","fit","atrain","avtech","video"]},
  {id:"create",name:"Design and creativity",d:"Making things that look good and work well.",ids:["gd","web","land","civil","mua","perf","onp","sfx","game","chef","hair","photo","video"]}
 ];
 /* Search: in = jobs we have under another name; rel = jobs we don't have, with related jobs we do */
 var ALIAS=[
+["hearing aid",["has"],1],["audiology",["has"],0],["safety specialist",["ohs"],1],["industrial hygienist",["ohs"],1],["professor",["hprof"],0],["nursing instructor",["hprof"],1],
+["solar",["solar","wind"],0],["solar installer",["solar"],1],["physical therapy assistant",["pta"],1],["psych tech",["psytech"],1],["mental health technician",["psytech"],1],["hospital administrator",["hsm"],1],["health care manager",["hsm"],1],["eye care",["ophtech"],0],["artificial intelligence",["airs","data"],0],["machine learning",["airs","data"],0],["ai researcher",["airs"],1],["computer scientist",["airs"],1],["computer science",["airs","dev","data"],0],
+["travel guide",["tour"],1],["tourism",["tour","hotel"],0],["park guide",["tour"],0],
+["home health",["hha"],1],["caregiver",["hha"],1],["personal care aide",["hha"],1],["home care",["hha"],1],["traveling nurse",["trn"],1],["travel nursing",["trn"],1],
+["horseshoer",["farrier"],1],["horseshoeing",["farrier"],1],["horses",["farrier","train","farm"],0],["dog catcher",["aco"],1],["animal rescue",["aco","vet"],0],["dispatcher",["disp"],1],["emergency dispatcher",["disp"],1],["animal science",["anisci"],1],["livestock",["anisci","farm"],0],["shipping",["freight","log"],0],["customs broker",["freight"],0],["import export",["freight"],0],
 ["vet tech",["vet"],1],["veterinary tech",["vet"],1],["journalism",["journ","editor"],1],["reporter",["journ"],1],["news",["journ","editor"],1],["anchor",["journ"],0],["sportscaster",["journ"],0],["writer",["techw","editor","journ"],1],["writing",["techw","editor","journ"],1],["author",["editor","techw"],0],["public relations",["prsm"],1],["pr",["prsm"],1],["social media",["prsm"],1],["influencer",["prsm","video"],0],["youtuber",["video","prsm"],0],["content creator",["video","prsm","photo","gd"],0],["marketing",["prsm","sales","gd"],1],["communications",["prsm","journ","editor"],1],["video",["video","avtech"],1],["film",["video","avtech"],1],["filmmaker",["video"],0],["movie",["video","sfx","actor"],1],["camera",["photo","video","avtech"],1],["photography",["photo"],1],["sound engineer",["avtech"],1],["audio",["avtech"],1],["music producer",["avtech","music"],0],["dj",["avtech","music"],0],["stage crew",["avtech"],1],["lighting",["avtech"],1],["broadcast",["avtech","journ"],1],["media",["journ","prsm","video","photo"],1],["technical writer",["techw"],1],
 ["trucker",["truck"],1],["cdl",["truck"],1],["driver",["truck"],0],["driving",["truck","heavyeq"],0],["bulldozer",["heavyeq"],1],["excavator",["heavyeq"],1],["construction equipment",["heavyeq","crane"],1],["robots",["robot"],1],["robot",["robot"],1],["mechatronics",["robot"],1],["machining",["cnc"],1],["hospitality",["hotel","event","chef"],1],["fitness",["fit","atrain"],1],["gym",["fit"],1],["coach",["fit","atrain","athlete","hst"],0],["sports medicine",["atrain","pt"],1],["wedding",["event"],1],["party planner",["event"],1],["insurance agent",["uw","actuary"],0],["risk",["actuary","uw"],1],["statistics",["actuary","data"],1],["mortgage",["loan"],1],
  ["nurse",["rn","lpn"],1],["nursing",["rn","lpn"],1],["mechanic",["auto","air","hvac"],1],["programmer",["dev","web"],1],["coder",["dev","web"],1],["coding",["dev","web"],1],["software",["dev","sec","data"],1],["computer",["dev","net","sec","data"],1],["it ",["net","sec"],1],["tech support",["itsup","net"],1],["help desk",["itsup"],1],["computer repair",["itsup"],1],["cyber",["sec"],1],["hacker",["sec"],1],["vet",["dvm","vet"],1],["teacher",["teach","hst","sped","presch"],1],["teaching",["teach","hst","sped","presch"],1],["cop",["police"],1],["sheriff",["police"],1],["ems",["emt"],1],["emt",["emt"],1],["ambulance",["emt"],1],["x-ray",["mri","rad"],1],["xray",["mri","rad"],1],["sonographer",["sono"],1],["ultrasound",["sono"],1],["electric",["elec","line"],1],["lineman",["line"],1],["hvac",["hvac"],1],["air condition",["hvac"],1],["engineer",["meng","civil","dev","sec"],1],["designer",["gd","web"],1],["accounting",["acct","fin"],1],["bookkeep",["acct"],1],["translator",["interp"],1],["farmer",["farm"],1],["rancher",["farm"],1],["biologist",["wild"],1],["dog",["train","vet","dvm"],1],["builder",["carp","cm"],1],["construction",["cm","carp","elec","plumb"],1],["trucking",["log"],1],["supply chain",["log"],1],["banker",["loan","fin","advisor"],1],["bank",["loan","fin"],1],["money",["advisor","fin","acct","actuary","loan"],1],["stocks",["advisor","fin"],1],["investing",["advisor","fin"],1],["investment",["advisor","fin"],1],["finance",["fin","acct","advisor","loan"],1],["recruiter",["hr"],1],["firefight",["fire"],1],["airline",["pilot","fa","air"],1],["plane",["pilot","air","fa"],1],["boat",["ship"],1],["sailor",["ship"],1],["ranger",["forest","wild"],1],["park",["forest","land","wild"],1],["physical therap",["pt"],1],["occupational therap",["ota"],1],["hygien",["dent"],1],["cancer",["rad","medsci","doc"],1],
@@ -1884,7 +2088,7 @@ var MFACTS=[
 ];
 function gFresh(){return {view:"gate",who:null,fi:0,cat:null,q:"",cur:null,back:null,hope:[],genv:[],str:[],acts:[],unsure:{},page:0,goal:null,job:"",jobId:null,jobQ:"",likes:{},env:[],time:null,saved:[],copied:false,prevHelp:null,kids:[],klists:[],active:null,kidSheet:false,kidThen:"",kidDraft:[],kidErr:"",custom:null};}
 function G(){return S.g;}
-var PRIMARY={journ:"media",prsm:"media",video:"media",photo:"media",techw:"media",editor:"media",avtech:"media",truck:"world",robot:"tech",cnc:"build",event:"hosp",hotel:"hosp",atrain:"hosp",fit:"hosp",psych:"health",mhc:"health",chw:"health",teach:"educ",hst:"educ",sped:"educ",counsel:"educ",presch:"educ",lib:"educ",forensic:"science",geo:"science",medsci:"science",epi:"science",astro:"science",chem:"science",envsci:"science",foodsci:"science",meteo:"science",labsci:"science",perf:"science",wild:"science",law:"serve",chef:"hosp",mil:"serve",atc:"world",dive:"build"};
+var PRIMARY={has:"health",ohs:"build",hprof:"educ",np:"health",solar:"build",pta:"health",psytech:"health",hsm:"health",ophtech:"health",airs:"tech",tour:"hosp",hha:"health",trn:"health",farrier:"nature",aco:"nature",disp:"serve",anisci:"science",freight:"world",journ:"media",prsm:"media",video:"media",photo:"media",techw:"media",editor:"media",avtech:"media",truck:"world",robot:"tech",cnc:"build",event:"hosp",hotel:"hosp",atrain:"hosp",fit:"hosp",psych:"health",mhc:"health",chw:"health",teach:"educ",hst:"educ",sped:"educ",counsel:"educ",presch:"educ",lib:"educ",forensic:"science",geo:"science",medsci:"science",epi:"science",astro:"science",chem:"science",envsci:"science",foodsci:"science",meteo:"science",labsci:"science",perf:"science",wild:"science",law:"serve",chef:"hosp",mil:"serve",atc:"world",dive:"build"};
 function catOf(id){if(PRIMARY[id])return PRIMARY[id];for(var i=0;i<CATS.length;i++)if(CATS[i].ids.indexOf(id)>-1)return CATS[i].id;return null;}
 function median(a){var b=a.slice().sort(function(x,y){return x-y;}),m=b.length>>1;return b.length%2?b[m]:Math.round((b[m-1]+b[m])/2);}
 function noDegree(c){return c.paths.indexOf("earn")>-1||c.paths.indexOf("short")>-1;}
@@ -2058,7 +2262,7 @@ function vCQ2(){var g=G();return '<div class="step">Narrow it down · 2 of 3</di
 function vCQ3(){var g=G();var any=g.unsure.hope||g.unsure.env||g.unsure.str;return '<div class="step">Narrow it down · 3 of 3</div><h2>What is '+kid()+' good at?</h2><p class="muted">Pick up to three.</p><div class="opts two">'+STR.map(function(x){return gOpt("str",x[0],x[1],"",g.str.indexOf(x[0])>-1);}).join("")+unsureBtn("str",g.unsure.str)+'</div><div class="row"><button class="go" data-act="g_go" data-v="'+(any?"c-acts":"c-res")+'"'+(g.str.length||g.unsure.str?'':' disabled')+'>'+(any?"Next":"Show matches")+'</button>'+gBack("c-q2")+'</div>';}
 function vCActs(){var g=G();return '<div class="step">Narrow it down · What you\'ve noticed</div><h2>What does '+kid()+' do well, in school or out?</h2><p>Tap anything '+kid()+' is good at or loves. Each one uses real job skills.</p><div class="opts two">'+ACTS.map(function(a){return '<button class="opt" data-act="g_act" data-v="'+a[0]+'" aria-pressed="'+(g.acts.indexOf(a[0])>-1)+'"><b>'+a[1]+'</b><span>Skills: '+a[2].map(function(t){return TRAITS[t].toLowerCase();}).join(", ")+'</span></button>';}).join("")+'</div><div class="row"><button class="go sun" data-act="g_go" data-v="c-res">Show matches</button>'+gBack("c-q3")+'</div>';}
 function vCRes(){var g=G(),l=childRanked(),n=6+g.page*3,w=childWeights(),sk=Object.keys(w).sort(function(a,b){return w[b]-w[a];}).slice(0,5);
- return '<div class="step">Matches for '+kid()+'</div><h2>Careers to explore together</h2>'+(sk.length?'<p class="note">Strengths you noticed: '+sk.map(function(t){return TRAITS[t].toLowerCase();}).join(", ")+'.</p>':'')+l.slice(0,n).map(function(c){var y=childWhy(c);return gJobCard(c,y.length?"Why it fits: "+y.join(", "):"");}).join("")+
+ return '<div class="step">Matches for '+kid()+'</div><h2>Careers to explore together</h2>'+(sk.length?'<p class="note">Strengths you noticed: '+sk.map(function(t){return TRAITS[t].toLowerCase();}).join(", ")+'.</p>':'')+(g.genv.indexOf("desk")>-1&&g.str.indexOf("animal")>-1&&!CAREERS.some(function(c){var q=childQs();return fitCount(c,q)===q.length;})?daNote("parent"):'')+l.slice(0,n).map(function(c){var y=childWhy(c);return gJobCard(c,y.length?"Why it fits: "+y.join(", "):"");}).join("")+
  '<div class="row">'+(n<l.length?'<button class="go" data-act="g_more">Show three more</button>':'')+'<button class="ghost" data-act="g_go" data-v="c-q1">Change my answers</button></div><p class="small muted">Tip: open Try a Day in student view with your child and try a day in one of these jobs together.</p><div class="row">'+gBack(g.unsure.hope||g.unsure.env||g.unsure.str?"c-acts":"c-q3")+'</div>';}
 function vGJob(){var g=G(),c=BY[g.cur],me=g.who==="me",saved=g.saved.indexOf(c.id)>-1,cur=me&&g.jobId?BY[g.jobId]:null,ov=me?overlapTraits(c,meLikeTraits()):[];
  var glance='<ol class="glance">'+c.day.map(function(d){return '<li><b>'+d[0]+' · '+d[1]+'</b><span>'+d[2].map(function(b){return b[0];}).join(". ")+'.</span></li>';}).join("")+'</ol>';
@@ -2097,7 +2301,7 @@ function vMRes(){var g=G(),l=meRanked(),n=6+g.page*3,cur=g.jobId?BY[g.jobId]:nul
  l.slice(0,n).map(function(c){var ov=overlapTraits(c,w).slice(0,3).map(function(t){return TRAITS[t].toLowerCase();});var parts=[];if(ov.length)parts.push("Uses what you like: "+ov.join(", "));parts.push(timeNote(c));if(cur&&c.pay>cur.pay)parts.push("About "+money(Math.round((c.pay-cur.pay)/1000)*1000)+" more a year than your current job's typical pay");return gJobCard(c,parts.map(function(x){return x.replace(/\.+$/,"");}).join(". ")+".");}).join("")+
  '<div class="row">'+(n<l.length?'<button class="go" data-act="g_more">Show three more</button>':'')+'<button class="ghost" data-act="g_go" data-v="m-goal">Change my answers</button></div><div class="row">'+gBack("m-time")+'</div>';}
 function vGReportKids(){var g=G();var secs=g.kids.map(function(n,i){return ["gp-k"+i,poss(n)+" list"];}).concat([["gp-help","How you can help"],["gp-save","Send or save these lists"]]);
- var hd=function(i){return '<h2 class="planh" id="'+secs[i][0]+'" tabindex="-1"><span>'+(i+1)+'</span>'+secs[i][1]+'</h2>';};
+ var hd=function(i){return '<h2 class="planh gph" id="'+secs[i][0]+'" tabindex="-1"><span class="pnum">'+(i+1)+'</span><span>'+secs[i][1]+'</span></h2>';};
  var top='<a class="totop" href="#gp-top" data-jump="gp-top">Back to the top</a>';
  var h='<div class="step">My lists</div><h1 id="gp-top" tabindex="-1" class="plantitle">Your children\'s career ideas</h1><nav class="toc card" aria-label="Sections"><h3>In this plan</h3><ul>'+secs.map(function(x){return '<li><a href="#'+x[0]+'" data-jump="'+x[0]+'">'+x[1]+'</a></li>';}).join("")+'</ul></nav>';
  g.kids.forEach(function(n,i){var L=(g.klists[i]||[]).map(function(id){return BY[id];});
@@ -2108,7 +2312,7 @@ function vGReportKids(){var g=G();var secs=g.kids.map(function(n,i){return ["gp-
  return h;}
 function vGReport(){var g=G(),me=g.who==="me";if(!me&&g.kids.length)return vGReportKids();var sv=g.saved.map(function(i){return BY[i];});
  var secs=me?[["gp-saved","Jobs you saved"],["gp-steps","Your next steps"],["gp-help","Where to get help"],["gp-save","Send or save your plan"]]:[["gp-saved","Jobs you saved"],["gp-steps","Steps for your child"],["gp-help","How you can help"],["gp-save","Send or save this list"]];
- var hd=function(i){return '<h2 class="planh" id="'+secs[i][0]+'" tabindex="-1"><span>'+(i+1)+'</span>'+secs[i][1]+'</h2>';};
+ var hd=function(i){return '<h2 class="planh gph" id="'+secs[i][0]+'" tabindex="-1"><span class="pnum">'+(i+1)+'</span><span>'+secs[i][1]+'</span></h2>';};
  var top='<a class="totop" href="#gp-top" data-jump="gp-top">Back to the top</a>';
  var h='<div class="step">'+(me?"My plan":"My list")+'</div><h1 id="gp-top" tabindex="-1" class="plantitle">'+(me?"Your plan for what's next":"Your child's career ideas")+'</h1><nav class="toc card" aria-label="Sections"><h3>In this plan</h3><ul>'+secs.map(function(s){return '<li><a href="#'+s[0]+'" data-jump="'+s[0]+'">'+s[1]+'</a></li>';}).join("")+'</ul></nav>';
  h+='<section class="plans">'+hd(0)+(sv.length?sv.map(function(c){return '<article class="card"><h3 class="jobh">'+c.name+'</h3><div class="chips"><span class="chip pay">About '+payTxt(c)+'</span><span class="chip">'+pathChip(c)+'</span></div><p class="small">'+c.pathText+'</p><div class="row"><button class="ghost" data-act="g_job" data-v="'+c.id+'">Learn more</button><button class="link" data-act="g_unsave" data-v="'+c.id+'">Remove</button></div></article>';}).join(""):'<p class="muted">No jobs saved yet. Tap <b>Add to my list</b> on any job.</p><div class="row"><button class="ghost" data-act="g_go" data-v="'+(me?"m-res":"c-home")+'">Find jobs</button></div>')+top+'</section>';
@@ -2434,7 +2638,7 @@ function vTQ(i){var t=T(),n=tNm(),q=[["What does a good day feel like?","Select 
  return tStep("Intake question "+i+" of 3")+'<h2>'+q[0]+'</h2>'+(q[1]?'<p class="muted">'+q[1]+'</p>':'')+tAsk(q[4])+'<div class="opts two">'+q[3].map(function(e){var on=multi?cur.indexOf(e[0])>-1:cur===e[0];return tOpt("q"+q[2],e[0],e[1],e[2],on);}).join("")+'</div>'+
  fol+tBox("q"+i,"What did "+n+" say?"+(fol?"":" (optional)"))+'<div class="row"><button class="go sun" data-act="t_go" data-v="'+(i<3?"t-q"+(i+1):"t-known")+'"'+((multi?cur.length:cur)?"":" disabled")+'>Next</button>'+tBack(i>1?"t-q"+(i-1):"t-dir")+'</div>';}
 function vTMatches(){var t=T(),n=tNm(),l=tRanked(),pages=Math.max(1,Math.ceil(l.length/3));if(t.page>=pages)t.page=0;var show=l.slice(t.page*3,t.page*3+3);
- return tStep("Try up to "+T_MAX+" jobs")+'<p class="tcount">'+t.explore.length+' of '+T_MAX+' jobs tried</p><h2>Pick a job to try together</h2><p class="muted">These fit '+tPoss()+' answers. Let '+n+' choose.</p>'+
+ return tStep("Try up to "+T_MAX+" jobs")+'<p class="tcount">'+t.explore.length+' of '+T_MAX+' jobs tried</p><h2>Pick a job to try together</h2><p class="muted">These fit '+tPoss()+' answers. Let '+n+' choose.</p>'+(t.page===0&&daGap(t.env,t.path,(t.matters&&t.matters.length)?t.matters:(t.matter?[t.matter]:[]))?daNote("teacher"):'')+
  show.map(function(c){return '<article class="card job"><h3>'+c.name+'</h3><p class="small">'+c.blurb+'</p><div class="chips"><span class="chip pay">About '+payTxt(c)+'</span><span class="chip">'+pathChip(c)+'</span></div><div class="row"><button class="go sun" data-act="t_try" data-v="'+c.id+'">Try a day in this job</button></div></article>';}).join("")+
  '<div class="row wrap"><button class="ghost" data-act="t_more">Show three others</button>'+tBack("t-known")+'</div>'+tSkip();}
 function vTUnsure(){var n=tNm();return tStep("Still deciding")+'<h2>'+n+' hasn\'t found a job to aim for yet</h2><p>That\'s okay. The assessment will note that '+n+' is unsure and needs continued support to learn about careers and interests.</p>'+

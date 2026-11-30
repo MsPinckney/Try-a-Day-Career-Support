@@ -10,73 +10,6 @@ Try a Day is a career exploration app for students, with separate sections for p
 
 ---
 
-## ⚠️ HIGH PRIORITY: answers with fewer than 3 matching jobs (added November 28, 2026)
-
-**How job lists are ordered now (student, teacher interview, and parent/guardian views).**
-- Jobs that match **all** of the intake answers always come first, including after "Show me three more." Jobs that match only some answers appear only after every full match has been shown.
-- When no job matches everything, the answer that matters most comes first. For students, that's "What matters most to you" first, then where they want to work, then the training path. For parents, it's what they hope the job offers, then the child's strengths, then the work setting. For adults, it's the time they can spend training, then their goal, then the work setting.
-- On the student matches screen, a note says when the jobs shown match only part of the answers.
-
-**The gap.** Some answer combinations have fewer than 3 jobs that match all three answers. In those cases the first three jobs can't all fully match. The fix is to add careers (or check that existing careers are tagged correctly) for these combinations. The worst gaps are "Working with animals" and "Seeing the world" combined with desk work or a short program. Students can pick two work settings, which helps, but the list below assumes one.
-
-Counts are for one answer to each question. "earn" = earn while I learn, "short" = a shorter program, "college" = 4 years of college, "unsure" = not sure yet.
-
-| Where they want to work / Training path / What matters most | Jobs that match all three |
-|---|---|
-| Outside / earn / Helping people | 2 |
-| Outside / earn / Working with animals | 2 |
-| Outside / short / The highest pay | 1 |
-| Outside / short / Helping people | 1 |
-| Outside / short / Working with animals | 0 |
-| Outside / short / Seeing the world | 2 |
-| Outside / college / Helping people | 1 |
-| Moving around / earn / Helping people | 2 |
-| Moving around / earn / Working with animals | 2 |
-| Moving around / short / Working with animals | 1 |
-| Moving around / short / Seeing the world | 2 |
-| At a desk / earn / The highest pay | 2 |
-| At a desk / earn / Helping people | 0 |
-| At a desk / earn / Working with animals | 0 |
-| At a desk / earn / Seeing the world | 0 |
-| At a desk / short / Helping people | 2 |
-| At a desk / short / Working with animals | 0 |
-| At a desk / short / Seeing the world | 2 |
-| At a desk / college / Working with animals | 0 |
-| At a desk / unsure / Working with animals | 0 |
-| With people / earn / Working with animals | 1 |
-| With people / earn / Seeing the world | 2 |
-| With people / short / Working with animals | 1 |
-| With people / college / Working with animals | 1 |
-| Hands-on / earn / Helping people | 1 |
-| Hands-on / earn / Working with animals | 1 |
-| Hands-on / earn / Seeing the world | 1 |
-| Hands-on / short / Working with animals | 1 |
-| Hands-on / short / Seeing the world | 2 |
-| Hands-on / college / Helping people | 2 |
-| Hands-on / college / Working with animals | 2 |
-| Hands-on / college / Seeing the world | 1 |
-| Different places / earn / Working with animals | 0 |
-| Different places / short / The highest pay | 2 |
-| Different places / short / Helping people | 2 |
-| Different places / short / Working with animals | 0 |
-| Different places / college / Helping people | 2 |
-| Different places / college / Building and fixing | 2 |
-| Different places / college / Working with animals | 2 |
-| Different places / unsure / Working with animals | 2 |
-
-Parent/guardian (child) answers with fewer than 3 full matches, grouped by what they hope the job does (each item is work setting + strength, count in parentheses):
-
-- **Pays well:** Outside + Caring for others (1); Outside + Animals (2); Moving around + Animals (2); At a desk + Animals (0); With people + Animals (1); Hands-on + Animals (2); Hands-on + Languages and cultures (2); Different places + Caring for others (1); Different places + Animals (1)
-- **A short path into work:** Outside + Caring for others (2); Outside + Animals (2); At a desk + Caring for others (2); At a desk + Leading a group (2); At a desk + Animals (0); At a desk + Languages and cultures (2); With people + Animals (2); Hands-on + Animals (2); Different places + Animals (0)
-- **Helps people:** Outside + Numbers and math (0); Outside + Working with their hands (1); Outside + Computers and tech (0); Outside + Solving puzzles and problems (0); Outside + Leading a group (2); Outside + Animals (0); Outside + Languages and cultures (0); Moving around + Numbers and math (2); Moving around + Animals (1); Moving around + Languages and cultures (2); At a desk + Working with their hands (2); At a desk + Animals (0); At a desk + Languages and cultures (1); With people + Animals (2); Hands-on + Numbers and math (1); Hands-on + Leading a group (2); Hands-on + Animals (2); Hands-on + Languages and cultures (0); Different places + Numbers and math (0); Different places + Working with their hands (0); Different places + Computers and tech (0); Different places + Animals (0); Different places + Languages and cultures (2)
-- **Builds and fixes things:** Outside + Caring for others (1); Outside + Animals (1); Moving around + Animals (2); At a desk + Caring for others (2); At a desk + Leading a group (2); At a desk + Animals (0); At a desk + Languages and cultures (2); With people + Animals (2); Different places + Caring for others (0); Different places + Animals (0)
-- **Uses technology:** Outside + Caring for others (0); At a desk + Animals (0); With people + Animals (1); Hands-on + Animals (2); Hands-on + Languages and cultures (1); Different places + Caring for others (0); Different places + Animals (2)
-- **Takes them places:** Outside + Caring for others (0); Outside + Leading a group (2); Outside + Animals (1); Moving around + Caring for others (2); Moving around + Animals (1); At a desk + Working with their hands (2); At a desk + Caring for others (1); At a desk + Leading a group (1); At a desk + Animals (0); With people + Animals (0); Hands-on + Numbers and math (1); Hands-on + Caring for others (0); Hands-on + Computers and tech (1); Hands-on + Leading a group (1); Hands-on + Writing and explaining (2); Hands-on + Animals (0); Different places + Caring for others (2); Different places + Animals (1)
-
-**Learning from what people like (part C).** As a student taps "I'd like this" or "Not for me" during Try a Day, the app works out, for each kind of task (being outdoors, working with animals, etc.), the share of their taps that were likes. Jobs whose day includes more of the liked kinds of tasks move up. Jobs heavy in disliked tasks move down, within the order set by the intake answers. Pages already shown stay the same, so "Show me three more" brings up jobs that reflect the latest likes. In the parent/guardian view, jobs added to a child's list nudge similar jobs up.
-
-**To do (tech team / content).** Each career's weights now come from its four Try a Day moments (the share of moments tagged with each task type). Replace these with hand-set weights for each career's skills and activities (for example, a veterinarian = 40% animals, 25% careful exact work, 20% talking with people, 15% science). That will make the "percentage liked" matching much more precise. Also consider adding task tags for skills from the `skills` lists, not only the day moments.
-
 ## Emailed plan and hidden plan pages (added November 28, 2026)
 
 **What students send themselves.** Copying or emailing a plan now gives a short summary of every section, not the full plan:
@@ -97,6 +30,28 @@ At the top of the summary is a link to a page with all the details. In "Send or 
 - `#td-college` lists every college-prep and paying-for-college resource, with who each one is for.
 
 The pages are "hidden" only because nothing links to them. Anyone with the link can open them, and they show no private information.
+
+## Checklist: what's checked every time a job is added or changed (updated November 29, 2026)
+
+**Fact checks**
+1. **Pay:** BLS May 2025 median, rounded. If BLS doesn't track the job, use a named industry source and say so on the job's page (`src` and `payLine` fields).
+2. **Training path:** checked against the BLS Occupational Outlook Handbook. Sets earn while you learn, two years or less, or four-year college.
+3. **Future-proof (new):** the job must have a BLS projection of zero or more growth over the next ten years, and the work must be hard to replace with technology.
+   - Each new job stores this in an `fp` field: growth %, years and source, plus a note when technology is changing the work (for example, freight forwarder).
+   - Jobs with no BLS projection (farrier) need a note explaining why they're future-proof.
+   - Jobs projected to shrink are left out (fish and game warden, receptionist) unless there's a written reason to keep them.
+4. **Honest notes:** hard parts of the job, low starting pay, or uneven pay are stated plainly on the page.
+5. **Programs and links:** checked by web search before adding.
+
+**Automatic app checks** (in the test folder)
+6. **Every part works:** scenes draw, tags are valid, and the report and detail pages have no blanks.
+7. **Categories:** each job has one main category, with no duplicates or missing ids.
+8. **Search:** everyday words find the job; teacher search counts the job's own name as found.
+9. **Coverage check:** no answer combination drops below 3 full matches, and gaps closed are reported.
+10. **Future-proof check (new, `future.js`):** fails if a job added after the original 127 has no `fp` data, has a growth figure without a source, or is projected to decline without a written reason.
+11. **Full test suite:** student, parent/guardian and teacher sections, plus a browser check for bigger changes.
+
+**To do:** add `fp` data to the original 127 jobs. The check reports how many have it, currently 9 of 127. Once they all do, the job pages could show a short "job outlook" line for every career.
 
 ## 1. Review with the counselor's office
 
@@ -232,6 +187,118 @@ The teacher home screen has two buttons today: **Prepare vocational assessment a
 - A live job lookup that asks Claude. This would need each viewer to sign in and approve it, and wouldn't work in the school's file, so the built-in lists are the default.
 
 ---
+
+## Answer combinations with few matching jobs (ongoing, not urgent)
+
+**Status (November 29, 2026):** this is no longer a top priority.
+- **In the app:** when no job matches all of someone's answers, the app shows the closest matches, with what matters most to them first, plus a note. For desk work + animals, a fuller note explains the outlook and points to the school's transition coordinator.
+- **Ongoing:** keep adding jobs to low-match combinations over time, but this doesn't need to come first. The coverage check still runs with every batch, so no new gaps can open without anyone noticing.
+
+**How job lists are ordered now (student, teacher interview, and parent/guardian views).**
+- Jobs that match **all** of the intake answers always come first, including after "Show me three more." Jobs that match only some answers appear only after every full match has been shown.
+- When no job matches everything, the answer that matters most comes first. For students, that's "What matters most to you" first, then where they want to work, then the training path. For parents, it's what they hope the job offers, then the child's strengths, then the work setting. For adults, it's the time they can spend training, then their goal, then the work setting.
+- On the student matches screen, a note says when the jobs shown match only part of the answers.
+
+**The gap.** Some answer combinations have fewer than 3 jobs that match all three answers. In those cases the first three jobs can't all fully match. The fix is to add careers (or check that existing careers are tagged correctly) for these combinations. The worst gaps are "Working with animals" and "Seeing the world" combined with desk work or a short program. Students can pick two work settings, which helps, but the list below assumes one.
+
+Counts are for one answer to each question. "earn" = earn while I learn, "short" = a shorter program, "college" = 4 years of college, "unsure" = not sure yet.
+
+| Where they want to work / Training path / What matters most | Jobs that match all three |
+|---|---|
+| Outside / 2 years or less of school / The highest pay | 1 |
+| Outside / 2 years or less of school / Helping people | 1 |
+| Outside / 2 years or less of school / Working with animals | 1 |
+| Outside / 2 years or less of school / Seeing the world | 2 |
+| Outside / 4 years of college / Helping people | 1 |
+| Moving around / Earn while I learn / Working with animals | 2 |
+| Moving around / 2 years or less of school / Working with animals | 1 |
+| Moving around / 2 years or less of school / Seeing the world | 2 |
+| At a desk / Earn while I learn / The highest pay | 2 |
+| At a desk / Earn while I learn / Helping people | 1 |
+| At a desk / Earn while I learn / Working with animals | 0 |
+| At a desk / Earn while I learn / Seeing the world | 1 |
+| At a desk / 2 years or less of school / Helping people | 2 |
+| At a desk / 2 years or less of school / Working with animals | 0 |
+| At a desk / 2 years or less of school / Seeing the world | 2 |
+| At a desk / 4 years of college / Working with animals | 1 |
+| At a desk / not sure / Working with animals | 1 |
+| With people / 2 years or less of school / Working with animals | 1 |
+| With people / 4 years of college / Working with animals | 1 |
+| Hands-on / Earn while I learn / Working with animals | 2 |
+| Hands-on / Earn while I learn / Seeing the world | 2 |
+| Hands-on / 2 years or less of school / Working with animals | 2 |
+| Hands-on / 4 years of college / Working with animals | 2 |
+| Hands-on / 4 years of college / Seeing the world | 2 |
+| Different places / 2 years or less of school / Working with animals | 1 |
+| Different places / 4 years of college / Working with animals | 2 |
+
+Parent/guardian (child) answers with fewer than 3 full matches, grouped by what they hope the job offers (each item is work setting + strength, count in parentheses):
+
+- **Pays well:** Outside + Caring for others (1); Outside + Animals (2); Moving around + Animals (2); At a desk + Animals (0); With people + Animals (1); Hands-on + Animals (2); Different places + Caring for others (2); Different places + Animals (1)
+- **A short path into work:** At a desk + Leading a group (2); At a desk + Animals (0)
+- **Helps people:** Outside + Numbers and math (0); Outside + Working with their hands (1); Outside + Computers and tech (1); Outside + Solving puzzles and problems (1); Outside + Animals (2); Outside + Languages and cultures (1); Moving around + Animals (1); Moving around + Languages and cultures (2); At a desk + Working with their hands (2); At a desk + Animals (0); At a desk + Languages and cultures (1); Hands-on + Leading a group (2); Hands-on + Animals (2); Hands-on + Languages and cultures (2); Different places + Numbers and math (1); Different places + Working with their hands (2); Different places + Computers and tech (2); Different places + Animals (2)
+- **Builds and fixes things:** Outside + Caring for others (1); Outside + Animals (2); Moving around + Animals (2); At a desk + Caring for others (2); At a desk + Leading a group (2); At a desk + Animals (0); At a desk + Languages and cultures (2); With people + Animals (2); Different places + Caring for others (2); Different places + Animals (1)
+- **Uses technology:** Outside + Caring for others (1); At a desk + Animals (1); With people + Animals (2); Hands-on + Animals (2); Hands-on + Languages and cultures (2); Different places + Caring for others (2)
+- **Takes them places:** Outside + Caring for others (1); Outside + Animals (2); Moving around + Caring for others (2); Moving around + Animals (1); At a desk + Working with their hands (2); At a desk + Caring for others (1); At a desk + Leading a group (1); At a desk + Animals (0); With people + Animals (1); Hands-on + Numbers and math (2); Hands-on + Caring for others (2); Hands-on + Computers and tech (2); Hands-on + Leading a group (1); Hands-on + Animals (0); Different places + Animals (2)
+
+**Coverage check (added November 29, 2026).** This check runs automatically with every batch of new or edited jobs. It counts, for every single-answer combination of intake questions, how many jobs match all of the answers:
+- 144 student combinations,
+- 432 parent/guardian combinations,
+- 60 adult combinations.
+
+It compares the counts with a saved baseline and reports:
+- **Gaps closed:** combinations that now have 3 or more full matches.
+- **New gaps:** combinations that dropped below 3. A new gap counts as a failed test, and the batch isn't published until it's fixed or explained.
+- **Fewer matches:** combinations that lost a match but still have 3 or more, for review.
+
+After a batch passes, the baseline is updated. When choosing new jobs to add, start with the gaps listed above. Baseline as of November 29, 2026: 145 jobs; gaps: students 26, parent/guardian 57, adults 0. Before the gap-filling batches it was 127 jobs, with gaps of students 40 and parent/guardian 76.
+
+**Gap-filling jobs, batch 1 (added November 29, 2026).** These five jobs were picked to fill answer combinations that had zero matches. Each one was checked as "future-proof": BLS projects it to grow, and it can't easily be replaced by technology.
+- **Farrier** (horseshoer). Fills outside, or traveling, plus animals plus a short program or earn while you learn. Pay isn't tracked by BLS. The page uses the American Farriers Journal 2026 industry survey (about $136,000 gross income before business costs for full-time farriers) and says so on the page. Hands-on work that's very hard to automate.
+- **Animal control officer.** Fills traveling plus animals plus earn while you learn, and helping people outside with animals. Median $45,660 (BLS May 2025, from secondary sites that cite BLS OEWS). Projected growth about 7% for 2025–35 (secondary source). **Please verify both on bls.gov.**
+- **911 dispatcher** (public safety telecommunicator). Fills desk plus earn while you learn plus helping people. Median $53,040 (BLS OOH, May 2025). Projected growth 4% for 2025–35.
+- **Animal scientist.** Fills desk plus animals plus college or not sure. Median $68,940 (BLS OOH, May 2025). Projected growth 6% for 2025–35.
+- **Freight forwarder.** Fills desk plus earn while you learn plus seeing the world. Median $52,260 (BLS May 2025, from secondary sites citing OEWS). Projected growth 9% for 2024–34 (O*NET, from BLS projections). The page notes that software handles more of the booking now.
+
+**Considered and left out:** fish and game warden. BLS projects fewer jobs, from about 6,200 in 2025 to 5,800 in 2035, so it doesn't pass the future-proof check.
+
+**Gap-filling jobs, batch 2 (added November 29, 2026):**
+- **Home health aide.** Fills helping people plus hands-on or traveling plus languages, and "takes them places" plus hands-on plus caring. Median $35,800 (BLS May 2025). Projected growth 18% for 2025–35 (BLS fastest-growing list); it's projected to add the most new jobs of any occupation.
+- **Travel nurse.** Fills traveling plus helping people, and pays-well combinations. Pay shown is the median for all registered nurses ($97,550, BLS May 2025), and the page explains that BLS doesn't track travel nurses separately. Projected growth 6% for 2025–35 (BLS OOH, registered nurses).
+- **Tour guide.** Fills helping people outside plus languages, and "takes them places" plus outside plus caring or animals. Median $38,120 (BLS May 2025, from O*NET/secondary sites; verify). Projected growth 8% for 2024–34 (BLS OOH).
+
+**High-demand jobs, batch 3 (added November 29, 2026).** These seven jobs come from BLS's list of the 20 fastest-growing occupations for 2025–35 that weren't already in the app. Pay is the BLS May 2025 median and growth is the projected change for 2025–35, both from the BLS fastest-growing list.
+
+| Job | Pay | Growth | Path |
+|---|---|---|---|
+| Nurse practitioner | $132,300 | +41%, fastest in the U.S. | RN, then graduate school |
+| Solar panel installer | $53,140 | +37% (depends partly on energy policy, which the page says) | High school diploma plus training or an apprenticeship |
+| Health services manager | $123,860 | +24% | Bachelor's degree |
+| Physical therapist assistant | $68,380 | +23% | 2-year associate degree plus license |
+| Psychiatric technician | $45,130 | +22% | Certificate or on-the-job training; varies by state |
+| Computer and AI research scientist | $140,300 | +22% | Bachelor's degree plus graduate school |
+| Ophthalmic medical technician | $45,570 | +21% | On-the-job training or a 1–2 year certificate |
+
+Already in the app from the same list: data scientist, wind turbine technician, occupational therapy assistant, physician assistant, cybersecurity analyst, workplace safety technician, epidemiologist. **Batch 4 (added November 29, 2026): the rest of the BLS top-20 list.** Every job on the BLS list of the 20 fastest-growing occupations for 2025–35 is now in the app.
+- **Hearing aid specialist:** $65,160, +19%. High school diploma plus training and a state license.
+- **Occupational health and safety specialist:** $90,150, +18%. Bachelor's degree; the next step up from workplace safety technician.
+- **College health sciences professor:** $107,310, +18%. Usually a doctoral or professional degree. BLS calls this "health specialties teachers, postsecondary."
+
+Also from the list, and already in the app: mental health counselor (+18%), home health aide (+18%) and industrial maintenance mechanic (+18%).
+
+Updates to jobs already in the app:
+- **Occupational therapy assistant:** pay updated to $72,000 (BLS May 2025: $72,300).
+- **Home health aide:** pay ($35,800) and growth (+18%, 2025–35) are now confirmed on the BLS page, so they no longer need verifying.
+- **Future-proof (`fp`) data added** for 9 of the original jobs, using this list: data scientist, wind turbine technician, occupational therapy assistant, physician assistant, cybersecurity analyst, workplace safety technician, epidemiologist, mental health counselor, industrial maintenance mechanic.
+
+**Still empty after batch 2 (9 combinations):**
+- **Desk plus animals, 7 combinations:** for example, students choosing desk plus animals plus earn while you learn or a short program. The only real desk-and-animals jobs without a degree are front-desk roles at vet offices or shelters. They fail the future-proof check: BLS projects receptionists to decline 2% for 2025–35, and AI tools are taking over scheduling and phone work. So the app shows the closest matches, animals first, and these combinations stay open on purpose. When someone picks desk plus animals and no job matches all of their answers, a note appears above the jobs in all three views (student, parent/guardian, teacher interview). It explains that desk-and-animals jobs (vet or shelter front desk, pet store cashier) are expected to shrink, as computers and AI take over phones, scheduling and checkout, and usually pay under $20 an hour. It suggests talking with the school's transition coordinator, and encourages trying a day in one of the jobs shown first. The source is BLS projections for 2025–35 (receptionists −2%, cashiers −6.5%) and May 2025 pay (receptionists' median is $18.27 an hour). The note doesn't appear if any job matches all of their answers, for example desk plus animals plus college (animal scientist).
+- **"Helps people" plus outside plus numbers and math:** idea for the next batch: water or wastewater treatment operator, if the outlook checks out.
+- **"Takes them places" plus hands-on plus animals:** very niche; leave open unless a strong option turns up.
+
+**Learning from what people like (part C).** As a student taps "I'd like this" or "Not for me" during Try a Day, the app works out, for each kind of task (being outdoors, working with animals, etc.), the share of their taps that were likes. Jobs whose day includes more of the liked kinds of tasks move up. Jobs heavy in disliked tasks move down, within the order set by the intake answers. Pages already shown stay the same, so "Show me three more" brings up jobs that reflect the latest likes. In the parent/guardian view, jobs added to a child's list nudge similar jobs up.
+
+**To do (tech team / content).** Each career's weights now come from its four Try a Day moments (the share of moments tagged with each task type). Replace these with hand-set weights for each career's skills and activities (for example, a veterinarian = 40% animals, 25% careful exact work, 20% talking with people, 15% science). That will make the "percentage liked" matching much more precise. Also consider adding task tags for skills from the `skills` lists, not only the day moments.
 
 ## 4. Notes for the tech team
 

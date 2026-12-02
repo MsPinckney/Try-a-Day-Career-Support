@@ -396,3 +396,14 @@ Updates to jobs already in the app:
 | Parent activity list | `ACTS` |
 | Adult fact screens | `MFACTS` |
 | "New to me" careers | `RARE` |
+
+## Copying student and parent plans into Google Docs
+
+The **Copy** button on the student plan and on the parent/guardian list puts two versions on the clipboard:
+
+- **Formatted (for Google Docs, Word, etc.):** the title is a big heading, each section ("Jobs you saved", "Sam's list", "Help paying for college"…) is a heading, job names in "me" plans are subheadings, and bullets nest (for example, "Jr. yr:" with its steps underneath). Links are embedded in the text: the job name links to more info, each program name links to its site, and "See every detail of my plan" and "Explore more jobs on Try a Day" are links instead of long web addresses.
+- **Plain text:** the same layout as before (headings in capitals, web addresses written out). Apps that can't take formatting (texts, some email boxes) get this version automatically.
+
+The email buttons (Gmail, Outlook, email app) can only send plain text, so emailed plans still show the web addresses written out. To send a formatted plan, use Copy and paste it into the email.
+
+How it works (for editing): `reportLines()` / `gReportLines()` build the plan as lines, where `# ` is the title, `▸ ` is a section heading and `@link Label|URL` is a link line. `planPlain()` turns these into plain text and `planHTML()` into formatted text. `planLink()` turns "Name (who) — URL" and "Label: URL" into embedded links, and teacher drafts use it too, so a web address in a teacher bullet also becomes a link. Test: `check/rhtml.js`.

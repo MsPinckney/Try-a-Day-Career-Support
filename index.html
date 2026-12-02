@@ -2452,7 +2452,7 @@ function sentences(t){return String(t).replace(/\.\s+(?=[A-Z])/g,".\u0001").spli
 function abbrLabel(l){return {"This year (11th grade)":"This yr (11th)","This year (12th grade)":"This yr (12th)","Now through 11th grade":"Now through 11th","In high school":"In HS","Senior year":"Sr. yr","After graduation":"After HS","If you haven't yet":"If not done yet","Junior year":"Jr. yr"}[l]||l;}
 function jobLines(c){return ["• "+c.name+" — "+(c.hr?"~$"+Math.round(c.hr)+"/hr":c.pay?kAmt(c.pay):"pay varies")+" — "+pShort(c),"  More info: "+jobLink(c)];}
 function stepLines(c,gr){var o=[c.name.toUpperCase()];stepPairs(c,gr).forEach(function(p){o.push("  "+abbrLabel(p[0])+":");sentences(p[1]).forEach(function(x){o.push("   • "+x);});});return o;}
-function progLine(x){var s=x.s||x.t.split(":")[0];var url=x.links?x.links[0][1]:searchURL(x.search);var o=["• "+s+(x.gl?" ("+x.gl+")":"")+" — "+url];if(x.links&&x.links[1])o.push("  Also: "+x.links[1][1]);return o;}
+function progLine(x){var s=x.s||x.t.split(":")[0];var url=x.links?x.links[0][1]:searchURL(x.search);var o=["• "+s+(x.gl?" ("+x.gl+")":"")+" — "+url];if(x.links&&x.links[1])o.push("  "+x.links[1][0]+": "+x.links[1][1]);return o;}
 function timeShort(c){if(c.wait===0)return "paid while you train";var want=S.start==="hs"?0:(S.start==="2"?2:4);return want>=c.wait?"fits your timing":"~"+c.wait+" yrs of school first";}
 function inc(id){return S.inc[id]!==false;}
 function studentSecs(){return planSecs().filter(function(p){return p[0]!=="plan-save";});}
@@ -2467,10 +2467,12 @@ function studentBuild(id){var r=reportList(),sv=S.saved.map(function(i){return B
  else if(id==="plan-college"){collegeFor(S.grade).forEach(function(x){o=o.concat(progLine(x));});}
  else if(id==="plan-steps"){r.l.forEach(function(c){o=o.concat(stepLines(c,S.grade));o.push("  Good to know:");sentences(c.apply).forEach(function(x){o.push("   • "+x);});o.push("");});o.push("• Check these steps w/ your school counselor.");}
  return o;}
-function reportText(){var g=GRADES.filter(function(x){return x[0]===S.grade;})[0][1],secs=studentSecs(),r=reportList();
- var o=["MY CAREER PLAN · Try a Day","Grade: "+g+(r.guess?" · Based on my top matches":""),"","SEE EVERY DETAIL OF MY PLAN (programs, links, steps and resources):",tdLink(),""];
- secs.forEach(function(p){o.push("▸ "+p[1].toUpperCase());var b=detailOn(p[0])?studentBuild(p[0]):studentSum(p[0]);while(b.length&&b[b.length-1]==="")b.pop();o=o.concat(b);o.push("");});
- o.push("Explore more jobs on Try a Day: "+siteURL());return o.join("\n");}
+function reportLines(){var g=GRADES.filter(function(x){return x[0]===S.grade;})[0][1],secs=studentSecs(),r=reportList();
+ var o=["# My career plan · Try a Day","Grade: "+g+(r.guess?" · Based on my top matches":""),"","@link See every detail of my plan (programs, links, steps and resources)|"+tdLink(),""];
+ secs.forEach(function(p){o.push("▸ "+p[1]);var b=detailOn(p[0])?studentBuild(p[0]):studentSum(p[0]);while(b.length&&b[b.length-1]==="")b.pop();o=o.concat(b);o.push("");});
+ o.push("@link Explore more jobs on Try a Day|"+siteURL());return o;}
+function reportText(){return planPlain(reportLines());}
+function reportHTML(){return planHTML(reportLines());}
 /* Parents and guardians */
 function gSecs(){var g=G(),me=g.who==="me";
  if(me)return [["gp-saved","Jobs I saved"],["gp-steps","My next steps"],["gp-help","Where to get help"]];
@@ -2485,12 +2487,41 @@ function gBuild(id){var g=G(),me=g.who==="me",sv=g.saved.map(function(i){return 
   else{var all=g.kids.length?[].concat.apply([],g.klists):g.saved,seen={};all.forEach(function(i){if(seen[i])return;seen[i]=1;o.push("• "+BY[i].name+": "+helpChild(BY[i]));});o.push("• Try a day in one of these jobs together, then share this list w/ the school counselor.");}}
  else if(id==="gp-college"){COLLEGE.forEach(function(x){o=o.concat(progLine(x));});}
  return o;}
-function gReportText(){var g=G(),me=g.who==="me",secs=gSecs().filter(function(p){return inc(p[0]);});
- var o=[me?"MY CAREER PLAN · Try a Day":(g.kids.length>1?"CAREER IDEAS FOR MY CHILDREN · Try a Day":"CAREER IDEAS FOR MY CHILD · Try a Day"),""];
- if(!secs.length){o.push("(No sections picked.)");return o.join("\n");}
- secs.forEach(function(p){o.push("▸ "+p[1].toUpperCase());var b=gBuild(p[0]);while(b.length&&b[b.length-1]==="")b.pop();o=o.concat(b);o.push("");});
+function gReportLines(){var g=G(),me=g.who==="me",secs=gSecs().filter(function(p){return inc(p[0]);});
+ var o=["# "+(me?"My career plan · Try a Day":(g.kids.length>1?"Career ideas for my children · Try a Day":"Career ideas for my child · Try a Day")),""];
+ if(!secs.length){o.push("(No sections picked.)");return o;}
+ secs.forEach(function(p){o.push("▸ "+p[1]);var b=gBuild(p[0]);while(b.length&&b[b.length-1]==="")b.pop();o=o.concat(b);o.push("");});
  o.push(me?"• Check program rules w/ the program or an American Job Center.":"• Check these steps w/ the school counselor.");o.push("");
- o.push("Explore more jobs on Try a Day: "+siteURL());return o.join("\n");}
+ o.push("@link Explore more jobs on Try a Day|"+siteURL());return o;}
+function gReportText(){return planPlain(gReportLines());}
+function gReportHTML(){return planHTML(gReportLines());}
+/* Plain text keeps the old look (headings in capitals, web addresses written out) for email.
+   HTML gives Google Docs real headings, nested bullets, and links embedded in the text. */
+function planPlain(lines){var o=[];lines.forEach(function(l){var m;
+ if(/^# /.test(l))o.push(l.slice(2).toUpperCase());else if(/^▸ /.test(l))o.push("▸ "+l.slice(2).toUpperCase());
+ else if((m=/^@link (.*)\|(\S+)$/.exec(l)))o.push(m[1]+":",m[2]);else o.push(l);});return o.join("\n");}
+function planLink(txt){var m;
+ if((m=/^(.*?)( \([^)]*\))? — (https?:\/\/\S+)$/.exec(txt)))return '<a href="'+esc(m[3])+'">'+esc(m[1])+'</a>'+esc(m[2]||"");
+ if((m=/^(.*?): (https?:\/\/\S+)$/.exec(txt)))return '<a href="'+esc(m[2])+'">'+esc(m[1])+'</a>';
+ if((m=/^([^:—]{2,30}): (.+)$/.exec(txt))&&!/https?:/.test(txt))return '<b>'+esc(m[1])+':</b> '+esc(m[2]);
+ return esc(txt).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1">link</a>');}
+function planHTML(lines){var o=[],depth=0,F='font-size:11pt',lastLi=-1,base=0;
+ function close(to){while(depth>to){o.push('</li></ul>');depth--;}}
+ function title(x){return x.charAt(0)+x.slice(1).toLowerCase().replace(/\b(try a day)\b/,"Try a Day");}
+ lines.forEach(function(l,i){var m,raw=l,ind=(l.match(/^ */)||[""])[0].length,t=l.trim(),bul=/^•\s*/.test(t);t=t.replace(/^•\s*/,"");
+  if(!t){close(0);return;}
+  if(/^# /.test(raw)){close(0);o.push('<h1 style="font-size:20pt">'+esc(raw.slice(2))+'</h1>');return;}
+  if(/^▸ /.test(raw)){close(0);o.push('<h2 style="font-size:15pt">'+esc(raw.slice(2))+'</h2>');return;}
+  if((m=/^@link (.*)\|(\S+)$/.exec(raw))){close(0);o.push('<p style="'+F+'"><b><a href="'+esc(m[2])+'">'+esc(m[1])+'</a></b></p>');return;}
+  /* "More info: URL" under a job: link the job name above instead of adding a line */
+  if(ind>0&&!bul&&(m=/^([^:]{1,40}): (https?:\/\/\S+)$/.exec(t))&&lastLi>-1){var prev=o[lastLi];
+   if(prev.indexOf("<a ")<0){o[lastLi]=prev.replace(/^(<li[^>]*>)(.*?)( — |$)/,function(_,a,b,c){return a+'<a href="'+esc(m[2])+'">'+b+'</a>'+c;});}else{o[lastLi]=prev+' · <a href="'+esc(m[2])+'">'+esc(m[1])+'</a>';}return;}
+  if(ind===0&&!bul){close(0);var caps=t===t.toUpperCase()&&/[A-Z]/.test(t);
+   if(caps)o.push('<h3 style="font-size:13pt">'+esc(title(t))+'</h3>');else if(/:$/.test(t))o.push('<h3 style="font-size:12pt">'+esc(t.replace(/:$/,""))+'</h3>');else o.push('<p style="'+F+'">'+planLink(t)+'</p>');return;}
+  if(depth===0)base=ind;var rel=ind-base,lvl=rel<=0?1:rel<=2?2:3;
+  if(lvl>depth){while(depth<lvl){o.push('<ul>');depth++;if(depth<lvl)o.push('<li style="list-style:none">');}}else{close(lvl);o.push('</li>');}
+  var body=bul?planLink(t):'<b>'+esc(t)+'</b>';o.push('<li style="'+F+'">'+body);lastLi=o.length-1;});
+ close(0);return o.join("");}
 function kidsReportText(){return gReportText();}
 function incPicker(secs){var any=secs.some(function(p){return inc(p[0]);});
  return '<fieldset class="incpick card"><legend>Choose what to include</legend><p class="small muted">Checked sections go into what you copy or email.</p><div class="inclist">'+secs.map(function(p){return '<label class="incitem"><input type="checkbox" class="incbox" id="inc-'+p[0]+'" data-sec="'+p[0]+'"'+(inc(p[0])?" checked":"")+'> <span>'+esc(p[1])+'</span></label>';}).join("")+'</div><div class="row wrap"><button class="link" data-act="inc_all" data-v="1">Check all</button><button class="link" data-act="inc_all" data-v="0">Uncheck all</button></div>'+(any?'':'<p class="note" role="alert">Pick at least one section to copy or email.</p>')+'</fieldset>';}
@@ -2887,7 +2918,7 @@ var T_GLBL=["Education/Training","Employment","Independent Living Skills (when a
 var T_ALBL=["Instruction","Related Services","Community Experiences","Development of Employment and Other Post-school Adult Living Objectives","Acquisition of Daily Living Skills (if applicable)","Functional Vocational Assessment (if applicable)"];
 function tFmt(txt,html){txt=String(txt||"").replace(/\r/g,"");if(!html)return txt;var out=[],ul=false;
  txt.split("\n").forEach(function(line){var l=line.trim(),b=/^[•\-\*]\s+/.test(l);
-  if(b){if(!ul){out.push('<ul>');ul=true;}out.push('<li style="font-size:11pt">'+esc(l.replace(/^[•\-\*]\s+/,""))+'</li>');return;}
+  if(b){if(!ul){out.push('<ul>');ul=true;}out.push('<li style="font-size:11pt">'+planLink(l.replace(/^[•\-\*]\s+/,""))+'</li>');return;}
   if(ul){out.push('</ul>');ul=false;}if(!l)return;
   out.push(/:$/.test(l)&&l.length<160?'<p style="font-size:11pt;margin:10px 0 2px"><b>'+esc(l)+'</b></p>':'<p style="font-size:11pt">'+esc(l)+'</p>');});
  if(ul)out.push('</ul>');return out.join("");}
@@ -3115,7 +3146,7 @@ function boot(saved){if(saved&&saved.view){var f=fresh();Object.keys(f).forEach(
   if(a==="xtog"){var k0=t.getAttribute("data-v");S.xopen=S.xopen||{};S.xopen[k0]=!S.xopen[k0];var on0=S.xopen[k0],grp=t.closest(".xgroup");if(grp){grp.querySelectorAll(".xopts,.xside").forEach(function(x){if(x.classList.contains("xside")&&x.parentNode.classList.contains("xopts"))return;x.hidden=!on0;});var cd=grp.querySelector(".xcard");cd.setAttribute("aria-expanded",String(on0));cd.querySelector(".xcta-t").textContent=on0?"Click to hide options":"Click to see options";if(!on0&&t!==cd){var rm0=false;try{rm0=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(x){}cd.scrollIntoView({behavior:rm0?"auto":"smooth",block:"nearest"});cd.focus({preventScroll:true});}}return;}
   if(a==="stog"){var k1=t.getAttribute("data-v");S.sub=S.sub||{};S.sub[k1]=!S.sub[k1];var sb=document.getElementById("sb-"+k1),sbt=document.querySelector('.subtog[data-v="'+k1+'"]');if(sb)sb.hidden=!S.sub[k1];if(sbt){sbt.setAttribute("aria-expanded",String(!!S.sub[k1]));if(!S.sub[k1]&&t!==sbt){var rm1=false;try{rm1=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(x){}sbt.scrollIntoView({behavior:rm1?"auto":"smooth",block:"nearest"});sbt.focus({preventScroll:true});}}return;}
   if(a==="popen"){S.open={};if(t.getAttribute("data-v")==="all")PLAN.forEach(function(p){S.open[p[0]]=true;});render("stay");return;}
-  if(a==="copy"){var GMc=S.mode==="guardian";var txt=GMc?gReportText():reportText();var done=function(){if(GMc)G().copied=true;else S.copied=true;render("stay");};try{navigator.clipboard.writeText(txt).then(done,function(){var r=document.getElementById("rt");if(r){r.focus();r.select();}});}catch(err){var r2=document.getElementById("rt");if(r2){r2.focus();r2.select();}}return;}
+  if(a==="copy"){var GMc=S.mode==="guardian";var txt=GMc?gReportText():reportText(),hh=GMc?gReportHTML():reportHTML();var done=function(){if(GMc)G().copied=true;else S.copied=true;render("stay");};try{var pr=(window.ClipboardItem&&navigator.clipboard.write)?navigator.clipboard.write([new ClipboardItem({"text/html":new Blob(['<meta charset="utf-8">'+hh],{type:"text/html"}),"text/plain":new Blob([txt],{type:"text/plain"})})]).catch(function(){return navigator.clipboard.writeText(txt);}):navigator.clipboard.writeText(txt);pr.then(done,function(){var r=document.getElementById("rt");if(r){r.focus();r.select();}});}catch(err){var r2=document.getElementById("rt");if(r2){r2.focus();r2.select();}}return;}
   render(act(a,t.getAttribute("data-v"),t.getAttribute("data-s")));});
  /* Teacher text boxes and fields keep their values in S.t as you type */
 document.addEventListener("input",function(e){var x=e.target;if(!x||!x.getAttribute)return;var k;

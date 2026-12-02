@@ -173,7 +173,9 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 a.ghost.btnlink{border:2px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;color:var(--ink)}
 .emailbox{border:2px solid var(--accent)}
 .globalbox{border:2px solid var(--accent);background:var(--soft)}
-.danote{border:2px solid var(--accent);background:var(--soft)}.danote h3{margin:0 0 6px}.danote p{margin:0 0 8px}
+.danote{border:2px solid var(--accent);background:var(--soft)}
+.tgroup{margin:8px 0 0;font-size:18px}.tcopyall{align-items:center}
+.tno[aria-pressed="true"]{border-color:var(--ink);font-weight:800}.tnoint{border:2px dashed var(--line)}.danote h3{margin:0 0 6px}.danote p{margin:0 0 8px}
 .xgroup{display:flex;flex-direction:column;gap:10px}
 .subg{display:flex;flex-direction:column;gap:10px}
 .tdnav h3{margin:0 0 6px}.tdlinks{margin:0 0 8px;padding-left:20px;display:flex;flex-direction:column;gap:6px}.tdlinks a{font-weight:700;color:var(--ink);text-underline-offset:3px}.tdlinks a[aria-current]{text-decoration-thickness:3px;text-decoration-color:var(--accent)}
@@ -1611,7 +1613,7 @@ var PATHQ=[["earn","Earn while I learn","Paid training or an apprenticeship"],["
 var MATTER=[["pay","The highest pay","Show me what earns most"],["care","Helping people","Caring for someone directly"],["hands","Building and fixing","Making things work"],["fix","Solving puzzles","Figuring out hard problems"],["animal","Working with animals","Pets, livestock or wildlife"],["world","Seeing the world","Other countries and languages"]];
 
 /* ---------- State ---------- */
-function fresh(){return {dinc:{},hid:null,hidPlan:null,shown:[],open:{},xopen:{},sub:{},view:"welcome",intro:0,env:[],path:null,matter:null,fb:{},dismissed:[],saved:[],tried:[],page:0,sort:"fit",cur:null,moment:0,start:"hs",sheet:false,copied:false,research:false,prev:null,grade:"11",inc:{},em:{open:false,addrs:[""],ready:false,err:""},mode:"student",g:gFresh(),t:tFresh()};}
+function fresh(){return {cat:null,dinc:{},hid:null,hidPlan:null,shown:[],open:{},xopen:{},sub:{},view:"welcome",intro:0,env:[],path:null,matter:null,fb:{},dismissed:[],saved:[],tried:[],page:0,sort:"fit",cur:null,moment:0,start:"hs",sheet:false,copied:false,research:false,prev:null,grade:"11",inc:{},em:{open:false,addrs:[""],ready:false,err:""},mode:"student",g:gFresh(),t:tFresh()};}
 var S=fresh();
 /* ---------- Matching ----------
  1) Intake answers come first: jobs are sorted by how many intake questions they match (all, then fewer).
@@ -1622,16 +1624,25 @@ var PAY_HI=75000;
 function inCat(id,k){for(var i=0;i<CATS.length;i++)if(CATS[i].id===k)return CATS[i].ids.indexOf(id)>-1;return false;}
 function wantOK(c,k){if(k==="pay")return c.pay>=PAY_HI;if(k==="short")return noDegree(c);if(k==="earn"||k==="college")return c.paths.indexOf(k)>-1;if(k==="world"&&(inCat(c.id,"world")||GLOBAL.travel.indexOf(c.id)>-1))return true;return (c.traits[k]||0)>0||c.env.indexOf(k)>-1;}
 function envOK(c,list){return list.some(function(e){return c.env.indexOf(e)>-1;});}
-function fitCount(c,qs){var n=0;qs.forEach(function(q){if(q(c))n++;});return n;}
+function fitCount(c,qs){var n=0;qs.forEach(function(q){var r=q(c);if(r===true||r===1)n++;});return n;}
 /* when no job matches every answer, the answer that matters most wins: q.w is its priority */
-function fitRank(c,qs){var n=0;qs.forEach(function(q){if(q(c))n+=(q.w||1);});return n;}
+function fitRank(c,qs){var n=0;qs.forEach(function(q){var r=q(c);n+=(q.w||1)*(r===true?1:(+r||0));});return n;}
+/* Career categories that are closest to each other, nearest first. When no job in the chosen category fits,
+   jobs from the nearest categories come next (e.g. Helping and protecting people -> Education, Hospitality, Health care). */
+var CAT_NEAR={health:["serve","science","educ","hosp"],build:["tech","nature","create","science"],tech:["science","media","create","biz"],biz:["hosp","media","tech","world"],
+ nature:["science","build","world","hosp"],world:["hosp","biz","media","serve"],serve:["educ","hosp","health","biz"],media:["create","arts","tech","biz"],
+ hosp:["serve","biz","arts","world"],educ:["serve","health","hosp","science"],science:["health","tech","nature","educ"],arts:["create","media","hosp","educ"],create:["arts","media","tech","build"]};
+var CAT_SIM=[0.6,0.5,0.4,0.3];
+function catSim(c,k){if(inCat(c.id,k))return 1;var b=0;(CAT_NEAR[k]||[]).forEach(function(n,i){if(inCat(c.id,n))b=Math.max(b,CAT_SIM[i]);});return b;}
+function catQ(list,w){return wq(function(c){var b=0;list.forEach(function(k){b=Math.max(b,catSim(c,k));});return b;},w);}
+function catList(v){return (Array.isArray(v)?v:(v&&v!=="unsure"?[v]:[])).filter(function(k){return CAT_NEAR[k];});}
 function wq(f,w){f.w=w;return f;}
 function share(c,t){return c.tn?(c.traits[t]||0)/c.tn:0;}
 function rateWeights(fb,traitOf){var L={},N={};Object.keys(fb).forEach(function(k){var t=traitOf(k);if(!t||!fb[k])return;N[t]=(N[t]||0)+1;if(fb[k]>0)L[t]=(L[t]||0)+1;});var w={};Object.keys(N).forEach(function(t){w[t]=(2*(L[t]||0)/N[t]-1)*Math.min(N[t],3);});return w;}
 function bubbleTrait(k){var p=k.split("|"),c=BY[p[0]];if(!c)return null;var m=c.day[+p[1]];if(!m)return null;var b=m[2][+p[2]];return b?b[1]:null;}
 function likeScore(c,w){var s=0;Object.keys(w).forEach(function(t){s+=w[t]*share(c,t)*5;});return s;}
 function sMats(){return Array.isArray(S.matter)?S.matter:(S.matter?[S.matter]:[]);}
-function sQs(){var q=[],m=sMats();if(S.env.length)q.push(wq(function(c){return envOK(c,S.env);},2));if(S.path&&S.path!=="unsure")q.push(wq(function(c){return c.paths.indexOf(S.path)>-1;},1.5));if(m.length)q.push(wq(function(c){return m.some(function(k){return wantOK(c,k);});},4));return q;}
+function sQs(){var q=[],m=sMats();if(S.env.length)q.push(wq(function(c){return envOK(c,S.env);},2));if(S.path&&S.path!=="unsure")q.push(wq(function(c){return c.paths.indexOf(S.path)>-1;},1.5));if(m.length)q.push(wq(function(c){return m.some(function(k){return wantOK(c,k);});},4));var ct=catList(S.cat);if(ct.length)q.push(catQ(ct,8));return q;}
 function sFit(c){return fitCount(c,sQs());}
 function weights(){return rateWeights(S.fb,bubbleTrait);}
 function score(c,w){var s=0;S.env.forEach(function(e){if(c.env.indexOf(e)>-1)s+=2;});
@@ -1649,7 +1660,7 @@ function money(n){return "$"+n.toLocaleString("en-US");}
 function payTxt(c){if(!c.pay&&!c.hr)return "pay varies";return c.hr?"$"+c.hr.toFixed(2)+" an hour":money(c.pay)+" a year";}
 function payLine(c,cur){if(c.payLine)return c.payLine;if(c.hr)return "<b>About $"+c.hr.toFixed(2)+" an hour</b> is the typical (median) U.S. pay when working. There is no yearly figure, because most of this work is part-time or short-term.";return "<b>About "+money(c.pay)+" a year</b> is the typical (median) U.S. pay. That is about "+money(Math.round(c.pay/12/100)*100)+" a month before taxes."+(cur&&!cur.hr?(c.pay>cur.pay?" That is about "+money(Math.round((c.pay-cur.pay)/1000)*1000)+" more than a typical "+cur.name.toLowerCase()+".":(c.pay<cur.pay?" That is less than a typical "+cur.name.toLowerCase()+".":"")):"");}
 function paySrc(c){return c.src||"Source: U.S. Bureau of Labor Statistics, May "+c.yr+", rounded.";}
-function why(c){var r=[];S.env.forEach(function(e){if(c.env.indexOf(e)>-1)r.push(TRAITS[e].toLowerCase());});
+function why(c){var r=[];catList(S.cat).forEach(function(k){if(inCat(c.id,k))r.push(catName(k).toLowerCase());});S.env.forEach(function(e){if(c.env.indexOf(e)>-1)r.push(TRAITS[e].toLowerCase());});
  sMats().forEach(function(m){if(wantOK(c,m))r.push(m==="pay"?"pays well":(TRAITS[m]||m).toLowerCase());});
  if(S.path&&S.path!=="unsure"&&c.paths.indexOf(S.path)>-1)r.push(PATHS[S.path].toLowerCase());
  likes(1).slice(0,2).forEach(function(t){if(c.traits[t]&&r.indexOf(TRAITS[t].toLowerCase())<0)r.push(TRAITS[t].toLowerCase());});
@@ -1732,9 +1743,10 @@ function drawArrow(){var old=document.getElementById("calmarrow");if(old)old.rem
 function vIntro(){var c=INTRO[S.intro],last=S.intro===INTRO.length-1;
  return '<section class="fade" style="display:flex;flex-direction:column;gap:16px;padding-top:8px"><div class="step">'+c.step+' · '+(S.intro+1)+' of 3</div><div class="big"><span>'+c.big+'</span></div><h1>'+c.h+'</h1>'+(c.ledger?'<div class="ledger">'+c.ledger.map(function(r){return '<div><span>'+r[0]+'</span><span class="'+r[2]+'">'+r[1]+'</span></div>';}).join("")+'</div>':'')+'<p>'+c.p+'</p><div class="row"><button class="go sun" data-act="'+(last?"start":"intro")+'">'+(last?"Show me the jobs":"Next")+'</button>'+(last?'':'<button class="link" data-act="start">Skip to the jobs</button>')+'</div><p class="small muted">Source: '+c.src+'</p>'+
  (S.intro===0?'<div class="card gatecard"><h3>Are you a parent or guardian?</h3><p class="small">Plan with your child, or plan your own next step.</p><div class="row"><button class="go" data-act="g_open">Click here if you\'re a parent or guardian</button></div></div>':'')+(S.intro===0?'<details><summary>For teachers and parents</summary><p>This is a prototype with 51 careers. Parents and guardians have their own section: tap Parents &amp; guardians at the top. Pay is the U.S. median from the Bureau of Labor Statistics, rounded. Statistics are paraphrased from the sources named on each screen. Nothing a student enters is stored or sent anywhere: the report is theirs to copy before they close the page.</p><p>Also in the Gallup-Amazon report: American Indian, Black and Hispanic workers are underrepresented in the highest-rated careers, though representation moved closer to parity between 2010 and 2021. Showing students more options early is one way to keep closing that gap.</p><p>A parent version (search your current job, then upskill or reskill) is planned next.</p></details>':'')+'</section>';}
-function vQ1(){return '<div class="step">Question 1 of 3</div><h2>What does a good day feel like?</h2><p class="muted">Pick one or two.</p><div class="opts two">'+ENV.map(function(e){return opt("env",e[0],e[1],e[2],S.env.indexOf(e[0])>-1);}).join("")+'</div><div class="row"><button class="go" data-act="go" data-v="q2" '+(S.env.length?"":"disabled")+'>Next</button><button class="link" data-act="go" data-v="q2">Skip</button></div>';}
-function vQ2(){return '<div class="step">Question 2 of 3</div><h2>After high school, what sounds right?</h2><p class="muted">You can change this any time.</p><div class="opts">'+PATHQ.map(function(e){return opt("path",e[0],e[1],e[2],S.path===e[0]);}).join("")+'</div><div class="row"><button class="link" data-act="go" data-v="q1">Back</button></div>';}
-function vQ3(){return '<div class="step">Question 3 of 3</div><h2>What matters most to you in a job?</h2><div class="opts two">'+MATTER.map(function(e){return opt("matter",e[0],e[1],e[2],S.matter===e[0]);}).join("")+'</div><div class="row"><button class="link" data-act="go" data-v="q2">Back</button></div>';}
+function vQ1(){return '<div class="step">Question 1 of 4</div><h2>What does a good day feel like?</h2><p class="muted">Pick one or two.</p><div class="opts two">'+ENV.map(function(e){return opt("env",e[0],e[1],e[2],S.env.indexOf(e[0])>-1);}).join("")+'</div><div class="row"><button class="go" data-act="go" data-v="q2" '+(S.env.length?"":"disabled")+'>Next</button><button class="link" data-act="go" data-v="q2">Skip</button></div>';}
+function vQ2(){return '<div class="step">Question 2 of 4</div><h2>After high school, what sounds right?</h2><p class="muted">You can change this any time.</p><div class="opts">'+PATHQ.map(function(e){return opt("path",e[0],e[1],e[2],S.path===e[0]);}).join("")+'</div><div class="row"><button class="link" data-act="go" data-v="q1">Back</button></div>';}
+function vQ4(){return '<div class="step">Question 4 of 4</div><h2>Which kind of career interests you most?</h2><p class="muted">Pick one. You\'ll still see jobs from other areas that fit you.</p><div class="opts two">'+CATS.map(function(k){return opt("cat",k.id,k.name,k.d,S.cat===k.id);}).join("")+opt("cat","unsure","Not sure yet","Show me jobs from every area",S.cat==="unsure")+'</div><div class="row"><button class="link" data-act="go" data-v="q3">Back</button></div>';}
+function vQ3(){return '<div class="step">Question 3 of 4</div><h2>What matters most to you in a job?</h2><div class="opts two">'+MATTER.map(function(e){return opt("matter",e[0],e[1],e[2],S.matter===e[0]);}).join("")+'</div><div class="row"><button class="link" data-act="go" data-v="q2">Back</button></div>';}
 function jobCard(c){var r=why(c),saved=S.saved.indexOf(c.id)>-1;
  return '<article class="card job"><h3>'+c.name+(saved?' <span class="chip">Kept</span>':'')+'</h3><p>'+c.blurb+'</p><div class="chips"><span class="chip pay">About '+payTxt(c)+'</span><span class="chip">'+(c.chip||c.paths.map(function(p){return PATHS[p];}).join(" or "))+'</span></div>'+(r.length?'<p class="small muted">Fits you: '+r.join(", ")+'</p>':'')+'<div class="row wrap"><button class="go sun" data-act="try" data-v="'+c.id+'">Try a day</button><button class="ghost" data-act="dismiss" data-v="'+c.id+'">Not for me</button>'+(saved?'<button class="ghost on" data-act="unsave" data-v="'+c.id+'" aria-pressed="true">✓ On my report</button>':'<button class="ghost" data-act="save" data-v="'+c.id+'">Add to my report</button>')+'</div></article>';}
 /* Desk + animals: a combination with no good future-proof jobs. Shown when no job matches every answer. */
@@ -1746,12 +1758,41 @@ function daNote(who){var k=who==="parent"?kid():who==="teacher"?tNm():"";
  var p2=who==="parent"?"If "+k+" is set on this, talk with their school's transition coordinator. They can help plan a path.":who==="teacher"?"If "+k+" is committed to this combination, connect them with the school's transition coordinator and note it for the IEP team.":"If this is what you really want, talk with your school's transition coordinator. They can help you plan a path.";
  var p3=who==="parent"?"<b>But first, encourage "+k+" to try a day in one of the jobs below.</b> They may fit "+k+"'s interests.":who==="teacher"?"<b>First, invite "+k+" to try a day in one of the jobs below.</b> They may fit "+tPoss()+" interests.":"<b>But first, try a day in one of the jobs below.</b> They might fit what you're looking for.";
  return '<div class="card danote" role="note"><h3>🐾 Desk work + animals is a tough combination</h3><p>Most jobs that mix desk work and animals, like '+DA_JOBS+', '+DA_WHY+'</p><p>'+p2+'</p><p>'+p3+'</p>'+DA_SRC+'</div>';}
+/* ---------- Unusual combinations ----------
+ When no job matches every intake answer, explain which answers rarely go together (using the app's own job data),
+ then show the closest jobs. Each answer: lab (how it's named in the title), sub (as a group of jobs), v / v1 (verb, plural / singular), t (test). */
+var ANS_ENV={out:["working outside","outdoor","are done outdoors","is done outdoors"],move:["moving around","active","keep you on your feet","keeps you on your feet"],desk:["working at a desk","desk","are desk jobs","is a desk job"],people:["working with people","people-focused","are focused on people","is focused on people"],hands:["hands-on work","hands-on","are hands-on","is hands-on"],travel:["working in different places","on-the-go","take you to different places","takes you to different places"]};
+var ANS_PATH={earn:["earning while you learn","earn-while-you-learn","let you earn while you learn","lets you earn while you learn"],short:["a short program","short-training","need 2 years of school or less","needs 2 years of school or less"],college:["4 years of college","4-year-degree","need a 4-year degree","needs a 4-year degree"]};
+var ANS_MAT={pay:["the highest pay","top-paying","are among the highest paying","is among the highest paying"],care:["helping people","helping","focus on helping people","focuses on helping people"],hands:["building and fixing","building and fixing","involve building and fixing","involves building and fixing"],fix:["solving puzzles","problem-solving","involve solving hard problems","involves solving hard problems"],animal:["working with animals","animal","involve animals","involves animals"],world:["seeing the world","travel","involve travel or other languages","involves travel or other languages"],tech:["using technology","tech","use technology","uses technology"],short:["a short path into work","short-path","have a short path in","has a short path in"]};
+function ansMulti(keys,tab,test){keys=keys.filter(function(k){return tab[k];});if(!keys.length)return null;var L=keys.map(function(k){return tab[k];});
+ return {lab:L.map(function(x){return x[0];}).join(" or "),sub:L.map(function(x){return x[1];}).join(" or ")+" jobs",v:L.map(function(x){return x[2];}).join(" or "),v1:L.map(function(x){return x[3];}).join(" or "),t:test};}
+function ansCat(list){if(!list.length)return null;var nm=list.map(function(k){return catName(k);});return {cat:true,lab:nm.join(" or "),sub:nm.map(function(x){return x.toLowerCase();}).join(" or ")+" jobs",v:"",v1:"",t:function(c){return list.some(function(k){return inCat(c.id,k);});}};}
+function ansStr(keys){keys=keys.filter(Boolean);if(!keys.length)return null;var L=keys.map(function(k){var x=STR.filter(function(y){return y[0]===k;})[0];return x?x[1].toLowerCase():k;});var j=L.join(" or ");
+ return {lab:"strength in "+j,sub:"jobs that use "+j,v:"use "+j,v1:"uses "+j,t:function(c){return keys.some(function(k){return wantOK(c,k);});}};}
+function comboReasons(A){A=A.filter(Boolean);if(A.length<2)return null;
+ var sets=A.map(function(a){return CAREERS.filter(a.t);});
+ if(CAREERS.some(function(c){return A.every(function(a){return a.t(c);});}))return null;
+ var pairs=[];for(var i=0;i<A.length;i++)for(var j=0;j<A.length;j++){if(i===j)continue;if(A[j].cat)continue;
+  if(!A[i].cat&&sets[i].length>sets[j].length)continue;if(!A[i].cat&&sets[i].length===sets[j].length&&i>j)continue;
+  var n=sets[i].filter(A[j].t).length;pairs.push({i:i,j:j,n:n,r:n/Math.max(1,sets[i].length),cat:!!A[i].cat});}
+ pairs.sort(function(a,b){return a.n-b.n||a.r-b.r||(b.cat-a.cat);});
+ var out=[],used={};pairs.forEach(function(p){if(out.length>=2)return;var key=[p.i,p.j].sort().join();if(used[key])return;used[key]=1;out.push(p);});
+ var txt=out.map(function(p){var s=A[p.i].sub,v=p.n===1?A[p.j].v1:A[p.j].v;return (p.n===0?"none of the "+s+" in Try a Day ":p.n===1?"only 1 of the "+s+" in Try a Day ":"only "+p.n+" of the "+s+" in Try a Day ")+v;});
+ var labs=A.map(function(a){return a.lab;}),title=labs.length===2?labs.join(" and "):labs.slice(0,-1).join(", ")+" and "+labs[labs.length-1];
+ return {title:title.charAt(0).toUpperCase()+title.slice(1),why:txt.join(", and ")};}
+function comboNote(A,who,name){var r=comboReasons(A);if(!r)return "";
+ var tail=who==="parent"?"Here are some other jobs that might interest "+name+", starting with the closest matches.":who==="teacher"?"Here are some other jobs that might interest "+name+", starting with the closest matches. Ask "+name+" which answer matters most to them.":"Here are some other jobs that might interest you, starting with the closest matches.";
+ return '<div class="card danote combonote" role="note"><h3>🧩 An unusual combination</h3><p><b>'+esc(r.title)+'</b> is an unusual combination, because '+esc(r.why)+'.</p><p>'+tail+'</p></div>';}
+function sAnswers(){var m=sMats();return [ansCat(catList(S.cat)),ansMulti(S.env,ANS_ENV,function(c){return envOK(c,S.env);}),S.path&&S.path!=="unsure"?ansMulti([S.path],ANS_PATH,function(c){return c.paths.indexOf(S.path)>-1;}):null,ansMulti(m,ANS_MAT,function(c){return m.some(function(k){return wantOK(c,k);});})];}
+function tAnswers(){var t=T(),m=(t.matters&&t.matters.length)?t.matters:(t.matter?[t.matter]:[]);return [ansCat(catList(t.cats||[])),ansMulti(t.env,ANS_ENV,function(c){return envOK(c,t.env);}),t.path&&t.path!=="unsure"?ansMulti([t.path],ANS_PATH,function(c){return c.paths.indexOf(t.path)>-1;}):null,ansMulti(m,ANS_MAT,function(c){return m.some(function(k){return wantOK(c,k);});})];}
+function gAnswers(){var g=G();var H={pay:["good pay","well-paying","pay well","pays well"],short:["a short path into work","short-path","have a short path in","has a short path in"],care:["helping people","helping","help people","helps people"],hands:["building and fixing things","hands-on","build and fix things","builds and fixes things"],tech:["using technology","tech","use technology","uses technology"],world:["taking them places","travel","take you places","takes you places"]};
+ return [ansCat(catList(g.icat)),ansMulti(g.hope,H,function(c){return g.hope.some(function(k){return wantOK(c,k);});}),ansMulti(g.genv,ANS_ENV,function(c){return envOK(c,g.genv);}),ansStr(g.str)];}
 function stableList(base,shown){var ids={};base.forEach(function(c){ids[c.id]=1;});var keep=shown.filter(function(id){return ids[id];}),k={};keep.forEach(function(id){k[id]=1;});return keep.map(function(id){return BY[id];}).concat(base.filter(function(c){return !k[c.id];}));}
 function vMatches(){S.shown=S.shown||[];var l=stableList(ranked(),S.shown),n=Object.keys(S.fb).length,pages=Math.max(1,Math.ceil(l.length/3));if(S.page>=pages)S.page=0;var show=l.slice(S.page*3,S.page*3+3),lk=likes(1).slice(0,3),dl=likes(-1).slice(0,2);show.forEach(function(c){if(S.shown.indexOf(c.id)<0)S.shown.push(c.id);});
  var nq=sQs().length,part=nq&&show.some(function(c){return sFit(c)<nq;}),full=nq?l.filter(function(c){return sFit(c)===nq;}).length:0,fitNote=part?'<p class="note">'+(full===0?'Try a Day doesn\'t have a job yet that matches all of your answers. These come closest, starting with what matters most to you.':S.page===0?'Only '+full+(full===1?' job matches':' jobs match')+' all of your answers so far. The others here come closest, starting with what matters most to you.':'You\'ve seen every job that matches all of your answers. These come closest, starting with what matters most to you.')+'</p>':'';
  var head=S.research&&n?'<p class="note">Updated from your '+n+' reaction'+(n===1?"":"s")+'. '+(lk.length?'More of: '+lk.map(function(t){return TRAITS[t].toLowerCase();}).join(", ")+'. ':'')+(dl.length?'Less of: '+dl.map(function(t){return TRAITS[t].toLowerCase();}).join(", ")+'.':'')+'</p>':'';
  if(!l.length)return '<h2>You ruled everything out.</h2><p>That tells us something too. Want to bring the jobs back and look again?</p><div class="row"><button class="go" data-act="undismiss">Bring them back</button></div>';
- return '<div class="step">Jobs to look at · '+(S.page+1)+' of '+pages+'</div><h2>'+(S.research?"Here are jobs with more of what you liked.":"Here are three to start with.")+'</h2><div class="row"><div class="seg" role="group" aria-label="Sort"><button data-act="sort" data-v="fit" aria-pressed="'+(S.sort==="fit")+'">Best fit</button><button data-act="sort" data-v="pay" aria-pressed="'+(S.sort==="pay")+'">Pays the most</button><button data-act="sort" data-v="rare" aria-pressed="'+(S.sort==="rare")+'">New to me</button></div></div>'+head+(daGap(S.env,S.path,sMats())?(S.page===0?daNote("student"):''):fitNote)+show.map(jobCard).join("")+'<div class="row">'+(pages>1?'<button class="go" data-act="more">Show me three more</button>':'')+'<button class="ghost" data-act="go" data-v="search">Search for a specific job</button>'+(n?'<button class="ghost" data-act="research">Search again using my likes</button>':'')+'</div><p class="small muted">Pay is the typical (median) U.S. pay. Half earn more and half earn less, and it changes by city.</p><div class="row"><button class="link" data-act="go" data-v="q3">Back</button></div>';}
+ return '<div class="step">Jobs to look at · '+(S.page+1)+' of '+pages+'</div><h2>'+(S.research?"Here are jobs with more of what you liked.":"Here are three to start with.")+'</h2><div class="row"><div class="seg" role="group" aria-label="Sort"><button data-act="sort" data-v="fit" aria-pressed="'+(S.sort==="fit")+'">Best fit</button><button data-act="sort" data-v="pay" aria-pressed="'+(S.sort==="pay")+'">Pays the most</button><button data-act="sort" data-v="rare" aria-pressed="'+(S.sort==="rare")+'">New to me</button></div></div>'+head+(daGap(S.env,S.path,sMats())?(S.page===0?daNote("student"):''):(full===0&&S.page===0&&comboReasons(sAnswers())?comboNote(sAnswers(),"student"):fitNote))+show.map(jobCard).join("")+'<div class="row">'+(pages>1?'<button class="go" data-act="more">Show me three more</button>':'')+'<button class="ghost" data-act="go" data-v="search">Search for a specific job</button>'+(n?'<button class="ghost" data-act="research">Search again using my likes</button>':'')+'</div><p class="small muted">Pay is the typical (median) U.S. pay. Half earn more and half earn less, and it changes by city.</p><div class="row"><button class="link" data-act="go" data-v="q4">Back</button></div>';}
 var SUGGEST=["Nurse","Electrician","Engineer","Doctor","Game designer","Lawyer","Mechanic","Veterinarian","Chef","Pilot","Firefighter","Military"];
 function suggestList(){return SUGGEST.filter(function(x){var r=gSearch(x);return r.kind==="found"&&BY[r.ids[0]];}).slice(0,8);}
 function vSearch(){var q=S.sq||"",r=q?gSearch(q):null,out="";
@@ -2029,7 +2070,7 @@ function vSheet(){if(S.mode==="teacher")return tSheet();var GM=S.mode==="guardia
 function vHelp(){var n=CAREERS.length,hi=CAREERS.filter(function(c){return c.pay>=70000;}).length;
  var steps=[
  ["Start","On the welcome screen, tap <strong>I am a student</strong>. Then read the three short opening screens, or tap <strong>Skip to the jobs</strong>."],
- ["Answer three questions","Pick what a good day feels like, what you want after high school, and what matters most to you. Not sure? Tap <strong>Skip</strong>."],
+ ["Answer four questions","Pick what a good day feels like, what you want after high school, what matters most to you, and the kind of career that interests you most. Not sure? Tap <strong>Skip</strong>."],
  ["Look at jobs","You see three jobs at a time. Sort them by <strong>Best fit</strong>, <strong>Pays the most</strong> or <strong>New to me</strong>. Tap <strong>Not for me</strong> to hide a job, or <strong>Show me three more</strong> to see others. To look up a job you already have in mind, tap <strong>Search for a specific job</strong>."],
  ["Try a day","Tap <strong>Try a day</strong> to walk through four moments of that job. For each bubble, tap <strong>I'd like this</strong> or <strong>Not for me</strong>. Tap <strong>Later that day</strong> or swipe the picture to move ahead."],
  ["Get the details","Tap <strong>Give me all the details</strong> to see the pay, the training and what to do this year, senior year and after graduation."],
@@ -2039,7 +2080,7 @@ function vHelp(){var n=CAREERS.length,hi=CAREERS.filter(function(c){return c.pay
  return '<div class="step">How Try a Day works</div><h2>Directions</h2><ol class="steps numbered">'+steps.map(function(x){return '<li><b>'+x[0]+'</b>'+x[1]+'</li>';}).join("")+'</ol>'+
  '<div class="card"><h3>Why we made this</h3><p>About 1 in 5 students your age can\'t name a job they expect to have at 30. Most of us have only seen a few jobs up close, so there are far more good options than most people know about: '+hi+' of the '+n+' careers here typically pay $70,000 or more, and many of the best-paying careers don\'t require a four-year degree.</p><p>The world of work is also global. Products, patients, customers and coworkers come from everywhere. Global competence means understanding people and places beyond your own and working well with people who see things differently. Along with skills like problem-solving and a second language, it helps make you ready for careers that will keep changing.</p><p class="small muted">Sources: OECD PISA 2018 (1 in 5 and global competence); Gallup-Amazon Careers of the Future Index, 2023; pay from the U.S. Bureau of Labor Statistics.</p></div>'+
  '<div class="row"><button class="go sun" data-act="back">Back to where I was</button><button class="ghost" data-act="restart">Start from the beginning</button></div>';}
-function view(){if(S.mode==="guardian")return gView();if(S.mode==="teacher")return tView();var v=S.view;return v==="welcome"?vWelcome():v==="help"?vHelp():v==="intro"?vIntro():v==="q1"?vQ1():v==="q2"?vQ2():v==="q3"?vQ3():v==="matches"?vMatches():v==="search"?vSearch():v==="day"?vDay():v==="details"?vDetails():v==="hidden"?vHidden():vReport();}
+function view(){if(S.mode==="guardian")return gView();if(S.mode==="teacher")return tView();var v=S.view;return v==="welcome"?vWelcome():v==="help"?vHelp():v==="intro"?vIntro():v==="q1"?vQ1():v==="q2"?vQ2():v==="q3"?vQ3():v==="q4"?vQ4():v==="matches"?vMatches():v==="search"?vSearch():v==="day"?vDay():v==="details"?vDetails():v==="hidden"?vHidden():vReport();}
 
 /* ---------- Parents and guardians ---------- */
 var CATS=[
@@ -2086,7 +2127,7 @@ var MFACTS=[
  {step:"Reskilling",big:"3 in 5",h:"active U.S. apprentices were 25 or older.",p:"Apprenticeships are not only for teenagers: the average apprentice is about 30. Reskilling means training for a new kind of work, and many programs pay you while you learn.",src:"U.S. Department of Labor, Registered Apprenticeship data, fiscal year 2021; New America."},
  {step:"Coming back",big:"62%",h:"of workers have taken a career break at some point.",p:"Breaks for family, health or other reasons are common. More than half of people who took one felt nervous about going back, yet nearly all hiring managers in an earlier survey said they would consider someone with a break.",src:"LinkedIn surveys of workers and hiring managers (2020 and 2024)."}
 ];
-function gFresh(){return {view:"gate",who:null,fi:0,cat:null,q:"",cur:null,back:null,hope:[],genv:[],str:[],acts:[],unsure:{},page:0,goal:null,job:"",jobId:null,jobQ:"",likes:{},env:[],time:null,saved:[],copied:false,prevHelp:null,kids:[],klists:[],active:null,kidSheet:false,kidThen:"",kidDraft:[],kidErr:"",custom:null};}
+function gFresh(){return {view:"gate",who:null,fi:0,cat:null,q:"",cur:null,back:null,hope:[],genv:[],str:[],icat:null,acts:[],unsure:{},page:0,goal:null,job:"",jobId:null,jobQ:"",likes:{},env:[],time:null,saved:[],copied:false,prevHelp:null,kids:[],klists:[],active:null,kidSheet:false,kidThen:"",kidDraft:[],kidErr:"",custom:null};}
 function G(){return S.g;}
 var PRIMARY={has:"health",ohs:"build",hprof:"educ",np:"health",solar:"build",pta:"health",psytech:"health",hsm:"health",ophtech:"health",airs:"tech",tour:"hosp",hha:"health",trn:"health",farrier:"nature",aco:"nature",disp:"serve",anisci:"science",freight:"world",journ:"media",prsm:"media",video:"media",photo:"media",techw:"media",editor:"media",avtech:"media",truck:"world",robot:"tech",cnc:"build",event:"hosp",hotel:"hosp",atrain:"hosp",fit:"hosp",psych:"health",mhc:"health",chw:"health",teach:"educ",hst:"educ",sped:"educ",counsel:"educ",presch:"educ",lib:"educ",forensic:"science",geo:"science",medsci:"science",epi:"science",astro:"science",chem:"science",envsci:"science",foodsci:"science",meteo:"science",labsci:"science",perf:"science",wild:"science",law:"serve",chef:"hosp",mil:"serve",atc:"world",dive:"build"};
 function catOf(id){if(PRIMARY[id])return PRIMARY[id];for(var i=0;i<CATS.length;i++)if(CATS[i].ids.indexOf(id)>-1)return CATS[i].id;return null;}
@@ -2194,7 +2235,7 @@ function childScore(c){var g=G(),w=childWeights(),s=0;
  Object.keys(w).forEach(function(t){s+=w[t]*Math.min(c.traits[t]||0,3)*0.5;});
  g.acts.forEach(function(id){var a=ACTS.filter(function(x){return x[0]===id;})[0];if(a&&a[3]&&a[3].indexOf(c.id)>-1)s+=2;});
  return s;}
-function childQs(){var g=G(),q=[];if(g.hope.length)q.push(wq(function(c){return g.hope.some(function(k){return wantOK(c,k);});},4));if(g.genv.length)q.push(wq(function(c){return envOK(c,g.genv);},2));if(g.str.length)q.push(wq(function(c){return g.str.some(function(k){return wantOK(c,k);});},2.5));return q;}
+function childQs(){var g=G(),q=[];if(g.hope.length)q.push(wq(function(c){return g.hope.some(function(k){return wantOK(c,k);});},4));if(g.genv.length)q.push(wq(function(c){return envOK(c,g.genv);},2));if(g.str.length)q.push(wq(function(c){return g.str.some(function(k){return wantOK(c,k);});},2.5));var ct=catList(g.icat);if(ct.length)q.push(catQ(ct,8));return q;}
 /* jobs already added to a list teach us what this family is drawn to */
 function childLearned(){var g=G(),ids=g.saved.slice();(g.klists||[]).forEach(function(l){ids=ids.concat(l||[]);});var w={},n=0;ids.forEach(function(id){var c=BY[id];if(!c)return;n++;Object.keys(c.traits).forEach(function(t){w[t]=(w[t]||0)+share(c,t);});});if(n)Object.keys(w).forEach(function(t){w[t]=w[t]/n*3;});return w;}
 function childRanked(){var qs=childQs(),lw=childLearned(),m=CAREERS.map(function(c){return {c:c,f:fitRank(c,qs),s:childScore(c)+likeScore(c,lw)};});m.sort(function(a,b){return b.f-a.f||b.s-a.s||b.c.pay-a.c.pay;});return m.map(function(x){return x.c;});}
@@ -2257,13 +2298,14 @@ function vCSearch(){var g=G(),r=g.q?gSearch(g.q):null,out="";
  (r?'':'<p class="small muted">Try one of these:</p><div class="chips">'+suggestList().map(function(x){return '<button class="chip chipbtn" data-act="g_q" data-v="'+x+'">'+x+'</button>';}).join("")+'</div>')+out+'<div class="row">'+gBack("c-home")+'</div>';}
 function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
 function unsureBtn(key,on){return '<button class="opt" data-act="g_unsure" data-v="'+key+'" aria-pressed="'+(on?"true":"false")+'"><b>I\'m not sure</b><span>We\'ll help you think it through</span></button>';}
-function vCQ1(){var g=G();return '<div class="step">Narrow it down · 1 of 3</div><h2>What kind of job do you hope '+kid()+' finds?</h2><p class="muted">Pick up to two.</p><div class="opts two">'+HOPE.map(function(h){return gOpt("hope",h[0],h[1],h[2],g.hope.indexOf(h[0])>-1);}).join("")+unsureBtn("hope",g.unsure.hope)+'</div><div class="row"><button class="go" data-act="g_go" data-v="c-q2"'+(g.hope.length||g.unsure.hope?'':' disabled')+'>Next</button>'+gBack("c-home")+'</div>';}
-function vCQ2(){var g=G();return '<div class="step">Narrow it down · 2 of 3</div><h2>Where do you think '+kid()+' would do best?</h2><p class="muted">Pick up to two.</p><div class="opts two">'+ENV.map(function(e){return gOpt("genv",e[0],e[1],e[2],g.genv.indexOf(e[0])>-1);}).join("")+unsureBtn("env",g.unsure.env)+'</div><div class="row"><button class="go" data-act="g_go" data-v="c-q3"'+(g.genv.length||g.unsure.env?'':' disabled')+'>Next</button>'+gBack("c-q1")+'</div>';}
-function vCQ3(){var g=G();var any=g.unsure.hope||g.unsure.env||g.unsure.str;return '<div class="step">Narrow it down · 3 of 3</div><h2>What is '+kid()+' good at?</h2><p class="muted">Pick up to three.</p><div class="opts two">'+STR.map(function(x){return gOpt("str",x[0],x[1],"",g.str.indexOf(x[0])>-1);}).join("")+unsureBtn("str",g.unsure.str)+'</div><div class="row"><button class="go" data-act="g_go" data-v="'+(any?"c-acts":"c-res")+'"'+(g.str.length||g.unsure.str?'':' disabled')+'>'+(any?"Next":"Show matches")+'</button>'+gBack("c-q2")+'</div>';}
+function vCQ1(){var g=G();return '<div class="step">Narrow it down · 1 of 4</div><h2>What kind of job do you hope '+kid()+' finds?</h2><p class="muted">Pick up to two.</p><div class="opts two">'+HOPE.map(function(h){return gOpt("hope",h[0],h[1],h[2],g.hope.indexOf(h[0])>-1);}).join("")+unsureBtn("hope",g.unsure.hope)+'</div><div class="row"><button class="go" data-act="g_go" data-v="c-q2"'+(g.hope.length||g.unsure.hope?'':' disabled')+'>Next</button>'+gBack("c-home")+'</div>';}
+function vCQ2(){var g=G();return '<div class="step">Narrow it down · 2 of 4</div><h2>Where do you think '+kid()+' would do best?</h2><p class="muted">Pick up to two.</p><div class="opts two">'+ENV.map(function(e){return gOpt("genv",e[0],e[1],e[2],g.genv.indexOf(e[0])>-1);}).join("")+unsureBtn("env",g.unsure.env)+'</div><div class="row"><button class="go" data-act="g_go" data-v="c-q3"'+(g.genv.length||g.unsure.env?'':' disabled')+'>Next</button>'+gBack("c-q1")+'</div>';}
+function vCQ4(){var g=G();var any=g.unsure.hope||g.unsure.env||g.unsure.str||g.unsure.cat;return '<div class="step">Narrow it down · 4 of 4</div><h2>Which kind of career interests '+kid()+' most?</h2><p class="muted">Pick one. You\'ll still see jobs from other areas that fit.</p><div class="opts two">'+CATS.map(function(k){return gOpt("icat",k.id,k.name,k.d,g.icat===k.id);}).join("")+unsureBtn("cat",g.unsure.cat)+'</div><div class="row"><button class="go" data-act="g_go" data-v="'+(any?"c-acts":"c-res")+'"'+(g.icat||g.unsure.cat?'':' disabled')+'>'+(any?"Next":"Show matches")+'</button>'+gBack("c-q3")+'</div>';}
+function vCQ3(){var g=G();var any=false;return '<div class="step">Narrow it down · 3 of 4</div><h2>What is '+kid()+' good at?</h2><p class="muted">Pick up to three.</p><div class="opts two">'+STR.map(function(x){return gOpt("str",x[0],x[1],"",g.str.indexOf(x[0])>-1);}).join("")+unsureBtn("str",g.unsure.str)+'</div><div class="row"><button class="go" data-act="g_go" data-v="c-q4"'+(g.str.length||g.unsure.str?'':' disabled')+'>Next</button>'+gBack("c-q2")+'</div>';}
 function vCActs(){var g=G();return '<div class="step">Narrow it down · What you\'ve noticed</div><h2>What does '+kid()+' do well, in school or out?</h2><p>Tap anything '+kid()+' is good at or loves. Each one uses real job skills.</p><div class="opts two">'+ACTS.map(function(a){return '<button class="opt" data-act="g_act" data-v="'+a[0]+'" aria-pressed="'+(g.acts.indexOf(a[0])>-1)+'"><b>'+a[1]+'</b><span>Skills: '+a[2].map(function(t){return TRAITS[t].toLowerCase();}).join(", ")+'</span></button>';}).join("")+'</div><div class="row"><button class="go sun" data-act="g_go" data-v="c-res">Show matches</button>'+gBack("c-q3")+'</div>';}
 function vCRes(){var g=G(),l=childRanked(),n=6+g.page*3,w=childWeights(),sk=Object.keys(w).sort(function(a,b){return w[b]-w[a];}).slice(0,5);
- return '<div class="step">Matches for '+kid()+'</div><h2>Careers to explore together</h2>'+(sk.length?'<p class="note">Strengths you noticed: '+sk.map(function(t){return TRAITS[t].toLowerCase();}).join(", ")+'.</p>':'')+(g.genv.indexOf("desk")>-1&&g.str.indexOf("animal")>-1&&!CAREERS.some(function(c){var q=childQs();return fitCount(c,q)===q.length;})?daNote("parent"):'')+l.slice(0,n).map(function(c){var y=childWhy(c);return gJobCard(c,y.length?"Why it fits: "+y.join(", "):"");}).join("")+
- '<div class="row">'+(n<l.length?'<button class="go" data-act="g_more">Show three more</button>':'')+'<button class="ghost" data-act="g_go" data-v="c-q1">Change my answers</button></div><p class="small muted">Tip: open Try a Day in student view with your child and try a day in one of these jobs together.</p><div class="row">'+gBack(g.unsure.hope||g.unsure.env||g.unsure.str?"c-acts":"c-q3")+'</div>';}
+ return '<div class="step">Matches for '+kid()+'</div><h2>Careers to explore together</h2>'+(sk.length?'<p class="note">Strengths you noticed: '+sk.map(function(t){return TRAITS[t].toLowerCase();}).join(", ")+'.</p>':'')+(g.genv.indexOf("desk")>-1&&g.str.indexOf("animal")>-1&&!CAREERS.some(function(c){var q=childQs();return fitCount(c,q)===q.length;})?daNote("parent"):(g.page===0?comboNote(gAnswers(),"parent",kid()):''))+l.slice(0,n).map(function(c){var y=childWhy(c);return gJobCard(c,y.length?"Why it fits: "+y.join(", "):"");}).join("")+
+ '<div class="row">'+(n<l.length?'<button class="go" data-act="g_more">Show three more</button>':'')+'<button class="ghost" data-act="g_go" data-v="c-q1">Change my answers</button></div><p class="small muted">Tip: open Try a Day in student view with your child and try a day in one of these jobs together.</p><div class="row">'+gBack(g.unsure.hope||g.unsure.env||g.unsure.str||g.unsure.cat?"c-acts":"c-q4")+'</div>';}
 function vGJob(){var g=G(),c=BY[g.cur],me=g.who==="me",saved=g.saved.indexOf(c.id)>-1,cur=me&&g.jobId?BY[g.jobId]:null,ov=me?overlapTraits(c,meLikeTraits()):[];
  var glance='<ol class="glance">'+c.day.map(function(d){return '<li><b>'+d[0]+' · '+d[1]+'</b><span>'+d[2].map(function(b){return b[0];}).join(". ")+'.</span></li>';}).join("")+'</ol>';
  var steps=me?'<ol class="steps numbered">'+adultSteps(c).map(function(s,i){return '<li><b>'+["Explore","Prepare","Start"][i]+'</b>'+s+'</li>';}).join("")+'</ol><p class="note">Your local American Job Center can help you plan, and may help pay for training if you qualify. Find one at careeronestop.org.</p>':stepList(c)+'<p class="note"><b>How you can help:</b> '+helpChild(c)+'</p><p class="small muted">'+c.apply+'</p>';
@@ -2331,7 +2373,7 @@ function vGHelp(){var me=G().who==="me";var steps=me?[
  ["Pick a way in","<strong>Browse careers</strong> by group, <strong>Search for a specific job</strong>, or let us <strong>Help you narrow it down</strong>."],
  ["Browse","Each group shows how many careers it has, typical pay and how many need no 4-year degree. Tap <strong>Learn more</strong> to see the jobs."],
  ["Search","Type any job. If we don't have it, we'll suggest similar jobs or ask about your child."],
- ["Narrow it down","Answer three questions. Tap <strong>I'm not sure</strong> any time, and we'll show everyday activities to help you spot your child's strengths."],
+ ["Narrow it down","Answer four questions. Tap <strong>I'm not sure</strong> any time, and we'll show everyday activities to help you spot your child's strengths."],
  ["Learn more","Each job shows pay, a day at a glance, training, steps for your child and how you can help."],
  ["Make a list","Tap <strong>Add to my list</strong> on any job you like."],
  ["More than one child?","Next to the save button, tap <strong>I have more than one child</strong> and type their first names. From then on, each job has an <strong>Add to [name]'s list</strong> button for each child."],
@@ -2339,7 +2381,7 @@ function vGHelp(){var me=G().who==="me";var steps=me?[
  ["Share your lists","Tap <strong>My list</strong> (or <strong>My lists</strong>) at the top. Each child has their own section. Copy or email it before you close the page, then share it with your child or their counselor."]];
  var purpose=me?'<p>Work keeps changing. Employers expect many of the skills jobs need to shift by 2030, and adults of every age are training for new roles. Many well-paying careers can be reached through paid apprenticeships or programs of two years or less.</p><p>Try a Day helps you see where the skills you already have fit, what new skills would open doors, and the steps to get there.</p>':'<p>About 1 in 5 teenagers can\'t name a job they expect to have at 30, and many have only seen a few jobs up close. Many of the best-paying careers don\'t require a four-year degree.</p><p>Conversations at home can open doors. Try a Day helps you explore options together, including careers that connect to other countries, languages and cultures, so your child is ready for a changing, global world of work.</p>';
  return '<div class="step">How this works</div><h2>Directions</h2><ol class="steps numbered">'+steps.map(function(x){return '<li><b>'+x[0]+'</b>'+x[1]+'</li>';}).join("")+'</ol><div class="card"><h3>Why we made this</h3>'+purpose+'<p class="small muted">Sources: '+(me?"World Economic Forum, Future of Jobs Report 2025; U.S. Department of Labor":"OECD PISA 2018; Gallup-Amazon Careers of the Future Index, 2023")+'; pay from the U.S. Bureau of Labor Statistics.</p></div><div class="row"><button class="go sun" data-act="g_helpback">Back to where I was</button></div>';}
-function gView(){var v=G().view;return v==="gate"?vGate():v==="c-home"?vCHome():v==="c-cats"?vCCats():v==="c-cat"?vCCat():v==="c-search"?vCSearch():v==="c-q1"?vCQ1():v==="c-q2"?vCQ2():v==="c-q3"?vCQ3():v==="c-acts"?vCActs():v==="c-res"?vCRes():v==="g-job"?vGJob():v==="m-facts"?vMFacts():v==="m-goal"?vMGoal():v==="m-job"?vMJob():v==="m-likes"?vMLikes():v==="m-time"?vMTime():v==="m-res"?vMRes():v==="g-help"?vGHelp():v==="c-who"?vCWho():v==="c-assign"?vCAssign():vGReport();}
+function gView(){var v=G().view;return v==="gate"?vGate():v==="c-home"?vCHome():v==="c-cats"?vCCats():v==="c-cat"?vCCat():v==="c-search"?vCSearch():v==="c-q1"?vCQ1():v==="c-q2"?vCQ2():v==="c-q3"?vCQ3():v==="c-q4"?vCQ4():v==="c-acts"?vCActs():v==="c-res"?vCRes():v==="g-job"?vGJob():v==="m-facts"?vMFacts():v==="m-goal"?vMGoal():v==="m-job"?vMJob():v==="m-likes"?vMLikes():v==="m-time"?vMTime():v==="m-res"?vMRes():v==="g-help"?vGHelp():v==="c-who"?vCWho():v==="c-assign"?vCAssign():vGReport();}
 function toggle(arr,v,max){var i=arr.indexOf(v);if(i>-1)arr.splice(i,1);else{arr.push(v);if(max&&arr.length>max)arr.shift();}}
 function gAct(a,v,s){var g=G();
  if(a==="open"){S.mode="guardian";S.em={open:false,addrs:[""],ready:false,err:""};if(!g.who)g.view="gate";}
@@ -2356,7 +2398,8 @@ function gAct(a,v,s){var g=G();
  else if(a==="hope"){toggle(g.hope,v,2);g.unsure.hope=false;return "stay";}
  else if(a==="genv"){toggle(g.genv,v,2);g.unsure.env=false;return "stay";}
  else if(a==="str"){toggle(g.str,v,3);g.unsure.str=false;return "stay";}
- else if(a==="unsure"){g.unsure[v]=!g.unsure[v];if(g.unsure[v]){if(v==="hope")g.hope=[];if(v==="env")g.genv=[];if(v==="str")g.str=[];}return "stay";}
+  else if(a==="icat"){g.icat=g.icat===v?null:v;g.unsure.cat=false;return "stay";}
+ else if(a==="unsure"){g.unsure[v]=!g.unsure[v];if(g.unsure[v]){if(v==="hope")g.hope=[];if(v==="env")g.genv=[];if(v==="str")g.str=[];if(v==="cat")g.icat=null;}return "stay";}
  else if(a==="act"){toggle(g.acts,v);return "stay";}
  else if(a==="more"){g.page++;return "stay";}
  else if(a==="fact"){g.fi=Math.min(g.fi+1,MFACTS.length-1);}
@@ -2477,7 +2520,8 @@ function act(a,v,s){
  else if(a==="go"){S.view=v;S.copied=false;}
  else if(a==="env"){S.shown=[];var i=S.env.indexOf(v);if(i>-1)S.env.splice(i,1);else{S.env.push(v);if(S.env.length>2)S.env.shift();}}
  else if(a==="path"){S.path=v;S.shown=[];S.view="q3";}
- else if(a==="matter"){S.matter=v;S.shown=[];S.view="matches";S.page=0;}
+ else if(a==="matter"){S.matter=v;S.shown=[];S.view="q4";}
+ else if(a==="cat"){S.cat=v;S.shown=[];S.view="matches";S.page=0;}
  else if(a==="sort"){S.sort=v;S.shown=[];S.page=0;}
  else if(a==="more"){S.page++;}
  else if(a==="sq"){S.sq=(v||"").trim();return "stay";}
@@ -2504,7 +2548,7 @@ function act(a,v,s){
 /* ================= TEACHER SECTION: IEP vocational assessment + transition drafts =================
    Nothing here is sent anywhere. Drafts are built from sentence templates on this device.
    Rule: text the teacher types inside quotation marks is a direct student quote and is never changed. */
-function tFresh(){return {view:"t-home",name:"",grade:"11",known:null,q:"",hits:null,stated:"",phase:"known",target:null,cur:null,moment:0,fb:{},tried:[],explore:[],verdict:{},money:null,env:[],path:null,matter:null,matters:[],page:0,notes:{},sel:{},rel:{edu:true,emp:true,ind:true,needs:true,instr:true,rels:false,comm:true,empobj:true,dls:true,fva:true},opts:{edutype:null,diploma:"",relsv:[],acces:true,living:[]},drafts:{},dq:{},copied:""};}
+function tFresh(){return {view:"t-home",name:"",grade:"11",known:null,q:"",hits:null,stated:"",phase:"known",target:null,cur:null,moment:0,fb:{},tried:[],explore:[],verdict:{},money:null,env:[],path:null,matter:null,matters:[],cats:[],noint:[],src:{},pick:"app",jq:"",jhits:null,page:0,notes:{},sel:{},rel:{edu:true,emp:true,ind:true,needs:true,instr:true,rels:false,comm:true,empobj:true,dls:true,fva:true},opts:{edutype:null,diploma:"",relsv:[],acces:true,living:[]},drafts:{},dq:{},copied:""};}
 function T(){if(!S.t)S.t=tFresh();return S.t;}
 var T_MAX=3;
 var T_GRADES=[["8","8th"],["9","9th"],["10","10th"],["11","11th"],["12","12th"],["ungraded","Ungraded / 12+"]];
@@ -2549,6 +2593,7 @@ function tEnd(s){s=s.trim();return /[.!?]$/.test(s)?s:s+".";}
 /* Turn one note box into sentences: paraphrase first (as written by the teacher), then each quote word for word. */
 function tNote(key,lead,say){var raw=T().notes[key]||"",n=tNmRaw(),out=[],p=tPara(raw),qs=tQuotes(raw);
  if(qs.length&&/^((he|she|they|the student|[a-z]+)\s+)?(said|says|stated|shared|told me|told us|explained|mentioned|answered|replied)(\s+that)?[\s,:.]*$/i.test(p))p="";
+ if(qs.length&&p)p=p.replace(/,?\s+(and\s+)?((he|she|they)\s+)?(said|says|stated|added|explained|replied|answered)(\s+that)?[\s,:]*(\.)?\s*$/i,".").replace(/\.\.$/,".");
  if(p){var w1=(p.split(/\s+/)[0]||"").toLowerCase().replace(/[^a-z']/g,""),starts=p.toLowerCase().indexOf(n.toLowerCase())===0||/^(he|she|they|the student)\b/i.test(p),verb=/^(is|was|has|had|can|can't|cannot|does|doesn't|did|didn't|would|will|wants|wanted|likes|liked|loves|loved|enjoys|enjoyed|prefers|preferred|hates|dislikes|helps|works|worked|plays|played|feels|felt|thinks|thought|says|said|plans|needs|gets|goes|spends|struggles|knows|knew|cares|takes|makes|uses|reads|writes|draws|builds|fixes|cooks|watches|babysits|volunteers|attends|participates|isn't|wasn't|hasn't|forgets|forgot|misses|missed|loses|lost|remembers|remembered|turns|submits|completes|finishes|tries|avoids|procrastinates|waits|struggled|uses|keeps|kept|checks|writes|asks|asked|shows|showed|gives|stays|leaves|starts|stops|wants|seems|appears|tends|usually|often|sometimes|always|never|rarely)$/.test(w1);
   out.push(tEnd(starts?p.charAt(0).toUpperCase()+p.slice(1):verb?n+" "+p:(lead||n+" shared that")+" "+tLow(p)));}
  qs.forEach(function(q){out.push(n+" "+(say||"said")+', "'+q+'"'+(/[.!?]$/.test(q)?"":"."));});
@@ -2557,11 +2602,11 @@ function tAllQuotes(keys){var o=[];keys.forEach(function(k){tQuotes(T().notes[k]
 function tWeights(){var t=T(),w={};Object.keys(t.fb).forEach(function(k){var p=k.split("|"),c=BY[p[0]];if(!c)return;var tr=c.day[+p[1]][2][+p[2]][1];w[tr]=(w[tr]||0)+t.fb[k];});return w;}
 function tTraits(sign){var w=tWeights();return Object.keys(w).filter(function(k){return sign>0?w[k]>0:w[k]<0;}).sort(function(a,b){return Math.abs(w[b])-Math.abs(w[a]);});}
 function tTraitTxt(list){return list.map(function(k){return tLow(TRAITS[k]||k);});}
-function tInterested(){var t=T();return t.tried.filter(function(id){return (t.verdict[id]||{}).like==="yes";});}
+function tInterested(){var t=T();return t.tried.filter(function(id){return (t.verdict[id]||{}).like==="yes"&&(t.noint||[]).indexOf(id)<0;});}
 function tGoalJobs(){var l=tInterested();return l.map(function(id){return BY[id];});}
 function tIsUnsure(){var t=T();return !tInterested().length&&t.explore.length>=T_MAX;}
-function tRanked(){var t=T(),keep={env:S.env,path:S.path,matter:S.matter,fb:S.fb,dismissed:S.dismissed,sort:S.sort,research:S.research,tried:S.tried},out;
- S.env=t.env;S.path=t.path;S.matter=(t.matters&&t.matters.length)?t.matters.slice():t.matter;S.fb=t.fb;S.dismissed=t.tried.slice();S.sort="fit";S.research=false;S.tried=t.tried;
+function tRanked(){var t=T(),keep={cat:S.cat,env:S.env,path:S.path,matter:S.matter,fb:S.fb,dismissed:S.dismissed,sort:S.sort,research:S.research,tried:S.tried},out;
+ S.cat=(t.cats||[]).slice();S.env=t.env;S.path=t.path;S.matter=(t.matters&&t.matters.length)?t.matters.slice():t.matter;S.fb=t.fb;S.dismissed=t.tried.concat(t.noint||[]);S.sort="fit";S.research=false;S.tried=t.tried;
  try{out=ranked();}finally{Object.keys(keep).forEach(function(k){S[k]=keep[k];});}return out;}
 function tBox(key,label,ph){return '<label class="tlabel" for="tn_'+key+'">'+label+'</label><textarea class="tnote" id="tn_'+key+'" data-tnote="'+key+'" rows="3" placeholder="'+esc(ph||'Paraphrase what the student says. Put the student\'s exact words in "quotation marks".')+'">'+esc(T().notes[key]||"")+'</textarea>';}
 function tOpt(a,v,title,sub,on){return '<button class="opt" data-act="t_'+a+'" data-v="'+v+'" aria-pressed="'+(on?"true":"false")+'"><b>'+title+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</button>';}
@@ -2587,7 +2632,7 @@ function vTDir(){var t=T();return tStep("Directions")+'<h2>Before you start</h2>
  '<li>At the end, Try a Day prepares each section of the <b>Transition Related Information for Students with IEPs</b> form. Read and revise each draft, then copy it into the student\'s document.</li></ol></div>'+
  '<div class="card tprivacy"><p><b>Student privacy:</b> nothing is saved or sent anywhere. Everything stays in this browser tab and is erased when you close it or start a new student. Use the student\'s first name only.</p></div>'+
  '<form class="card search" id="tname" onsubmit="return false"><label for="tfname">Student\'s first name</label><input id="tfname" data-tfield="name" maxlength="20" autocomplete="off" value="'+esc(t.name)+'"><label for="tgrade">Grade</label><select id="tgrade" data-tfield="grade">'+T_GRADES.map(function(g){return '<option value="'+g[0]+'"'+(t.grade===g[0]?" selected":"")+'>'+g[1]+'</option>';}).join("")+'</select><label for="tdip">Diploma '+tNm()+' is working toward (required)</label><select id="tdip" data-tfield="diploma"><option value="">Choose one</option>'+T_DIP.map(function(d){return '<option value="'+d[0]+'"'+(t.opts.diploma===d[0]?" selected":"")+'>'+d[1]+'</option>';}).join("")+'</select></form>'+
- '<div class="row"><button class="go sun" data-act="t_go" data-v="t-q1"'+(t.opts.diploma?'':' disabled')+'>Next: three quick questions</button>'+tBack("t-home")+'</div>'+(t.opts.diploma?'':'<p class="small muted">Choose a diploma to continue.</p>');}
+ '<div class="row"><button class="go sun" data-act="t_go" data-v="t-q1"'+(t.opts.diploma?'':' disabled')+'>Next: four quick questions</button>'+tBack("t-home")+'</div>'+(t.opts.diploma?'':'<p class="small muted">Choose a diploma to continue.</p>');}
 function vTKnown(){var t=T(),n=tNm();var res="";
  if(t.known==="yes"){res='<form class="card search" id="tsearch"><label for="tq">Search for the career '+n+' named</label><div class="row"><input id="tq" type="search" autocomplete="off" value="'+esc(t.q)+'" placeholder="For example: nurse, welder, game designer"><button class="go" type="submit">Search</button></div></form>';
   var miss=t.hits&&!tHave(t.stated,t.hits);
@@ -2600,7 +2645,7 @@ function vTKnown(){var t=T(),n=tNm();var res="";
  '<div class="opts three">'+tOpt("known","yes","Yes","They named a career",t.known==="yes")+tOpt("known","maybe","Not sure","They have some ideas",t.known==="maybe")+tOpt("known","no","No","They don\'t know yet",t.known==="no")+'</div>'+
  (t.known==="maybe"||t.known==="no"?tBox("known","What did "+n+" say?"):'')+res+
  (t.known&&t.known!=="yes"?'<div class="row"><button class="go sun" data-act="t_go" data-v="t-matches">Next: pick a job to try together</button></div>':'')+tSkip()+
- '<div class="row">'+tBack("t-q3")+'</div>';}
+ '<div class="row">'+tBack("t-q4")+'</div>';}
 function tSkip(){var t=T();if(!(t.tried.length||(t.known==="yes"&&t.stated)))return "";return '<div class="card tskip"><p class="small">Have enough to work with? You can finish the Level 1 questions later, or go straight to the drafts.</p><div class="row wrap"><button class="ghost" data-act="t_build" data-v="s1">Prepare transition-related information now</button>'+(t.view!=="t-l1"?'<button class="link" data-act="t_go" data-v="t-l1">Go to the Level 1 questions</button>':'')+'</div></div>';}
 /* Is the job the student named really in Try a Day (not just a related job)? Every word typed must start a word in a matching job's name. */
 var T_GENERIC=["registered","licensed","practical","certified","professional","general","school","elementary","middle","high","small","enlisted","senior","staff","airline","video","the","a","of","and","or"];
@@ -2614,7 +2659,7 @@ function vTDay(){var t=T(),c=BY[t.cur],m=t.moment,d=c.day[m],last=m===c.day.leng
  var dots=c.day.map(function(x,i){return '<i class="'+(i<=m?"done":"")+'" style="left:'+(i*100/3)+'%"></i>';}).join("")+'<b style="left:'+(m*100/3)+'%"></b>';
  var bub=d[2].map(function(b,i){var k=c.id+"|"+m+"|"+i,v=t.fb[k]||0;return '<div class="bubble '+(v>0?"up":v<0?"down":"")+'"><div>'+b[0]+'<div class="tag">'+TRAITS[b[1]]+'</div></div><div class="vote"><button class="y" data-act="t_fb" data-v="'+k+'" data-s="1" aria-pressed="'+(v>0)+'">'+n+' would like this</button><button class="n" data-act="t_fb" data-v="'+k+'" data-s="-1" aria-pressed="'+(v<0)+'">Not for '+n+'</button></div></div>';}).join("");
  return tStep("Try a day")+tExploreHead()+'<h2>A day as '+tA(tJob(c))+' · '+d[1]+'</h2><div class="scene" id="scene">'+scene(c,m)+'<div class="clock">'+d[0]+'</div></div><div class="track" aria-hidden="true">'+dots+'</div>'+
- tAsk('Read each moment out loud. "Would you like doing this?" Mark '+n+'\'s answer.')+bub+
+ tAsk('Read each moment out loud. "Would you like doing this?" Mark '+n+'\'s answer.')+bub+tBox("day_"+c.id+"_"+m,"Comments (optional): what did "+n+" like or not like about this part of the day?")+
  '<div class="row">'+(m>0?'<button class="ghost" data-act="t_prev">Back</button>':'')+(last?'<button class="go sun" data-act="t_go" data-v="t-check">Ask '+n+' about this job</button>':'<button class="go sun" data-act="t_next">Later that day</button>')+'</div>'+tSkip();}
 function vTCheck(){var t=T(),c=BY[t.cur],n=tNm(),v=t.verdict[c.id]||{},fit=tPayFit(c);
  var h=tStep("After the day")+tExploreHead()+'<h2>What does '+n+' think about being '+tA(tJob(c))+'?</h2>';
@@ -2631,16 +2676,27 @@ function vTCheck(){var t=T(),c=BY[t.cur],n=tNm(),v=t.verdict[c.id]||{},fit=tPayF
  else if(left>0)btn=(v.like==="yes"?'<p class="savedok">✓ Added to '+tPoss()+' report.</p>':'')+'<div class="row wrap">'+(ints.length?'<button class="go sun" data-act="t_go" data-v="t-l1">Next: finish the Level 1 assessment</button><button class="ghost" data-act="t_go" data-v="t-matches">Try another job ('+left+' left)</button>':'<button class="go sun" data-act="t_go" data-v="t-matches">Try another job ('+left+' left)</button>')+'</div>';
  else btn=(v.like==="yes"?'<p class="savedok">✓ Added to '+tPoss()+' report.</p>':'')+'<p class="small muted">That was job '+T_MAX+' of '+T_MAX+'.</p><div class="row wrap"><button class="go sun" data-act="t_go" data-v="'+(ints.length?"t-l1":"t-unsure")+'">Next</button></div>';
  return h+btn+tSkip()+'<div class="row">'+tBack("t-day","Back to the day")+'</div>';}
-function vTQ(i){var t=T(),n=tNm(),q=[["What does a good day feel like?","Select every answer that fits.","env",ENV,'"Where would you like to spend your workday?"'],["After high school, what sounds right?","","path",PATHQ,'"After high school, what sounds right to you?"'],["What matters most in a job?","Select every answer that fits.","matter",MATTER,'"What matters most to you in a job?"']][i-1];
+function vTQ(i){var t=T(),n=tNm(),q=[["What does a good day feel like?","Select every answer that fits.","env",ENV,'"Where would you like to spend your workday?"'],["After high school, what sounds right?","","path",PATHQ,'"After high school, what sounds right to you?"'],["What matters most in a job?","Select every answer that fits.","matter",MATTER,'"What matters most to you in a job?"'],["Which kind of career interests "+n+" most?","Select every answer that fits.","cat",CATS.map(function(k){return [k.id,k.name,k.d];}),'"Which kind of career interests you most?"']][i-1];
+ if(!t.cats)t.cats=[];
  if(!t.matters)t.matters=t.matter?[t.matter]:[];
- var multi=q[2]!=="path",cur=q[2]==="env"?t.env:q[2]==="matter"?t.matters:t.path;
+ var multi=q[2]!=="path",cur=q[2]==="env"?t.env:q[2]==="matter"?t.matters:q[2]==="cat"?t.cats:t.path;
  var fol=multi&&cur.length>1?'<div class="card tfollow" id="tfollow"'+((t.notes["q"+i]||"").trim()?' style="display:none"':'')+'><p><b>'+n+' picked '+cur.length+' answers.</b> Ask a follow-up question to narrow down what matters most, such as: "If you could only pick one, which would it be? Why?"</p><p class="small">Then write what '+n+' says in the box below.</p></div>':'';
- return tStep("Intake question "+i+" of 3")+'<h2>'+q[0]+'</h2>'+(q[1]?'<p class="muted">'+q[1]+'</p>':'')+tAsk(q[4])+'<div class="opts two">'+q[3].map(function(e){var on=multi?cur.indexOf(e[0])>-1:cur===e[0];return tOpt("q"+q[2],e[0],e[1],e[2],on);}).join("")+'</div>'+
- fol+tBox("q"+i,"What did "+n+" say?"+(fol?"":" (optional)"))+'<div class="row"><button class="go sun" data-act="t_go" data-v="'+(i<3?"t-q"+(i+1):"t-known")+'"'+((multi?cur.length:cur)?"":" disabled")+'>Next</button>'+tBack(i>1?"t-q"+(i-1):"t-dir")+'</div>';}
-function vTMatches(){var t=T(),n=tNm(),l=tRanked(),pages=Math.max(1,Math.ceil(l.length/3));if(t.page>=pages)t.page=0;var show=l.slice(t.page*3,t.page*3+3);
- return tStep("Try up to "+T_MAX+" jobs")+'<p class="tcount">'+t.explore.length+' of '+T_MAX+' jobs tried</p><h2>Pick a job to try together</h2><p class="muted">These fit '+tPoss()+' answers. Let '+n+' choose.</p>'+(t.page===0&&daGap(t.env,t.path,(t.matters&&t.matters.length)?t.matters:(t.matter?[t.matter]:[]))?daNote("teacher"):'')+
- show.map(function(c){return '<article class="card job"><h3>'+c.name+'</h3><p class="small">'+c.blurb+'</p><div class="chips"><span class="chip pay">About '+payTxt(c)+'</span><span class="chip">'+pathChip(c)+'</span></div><div class="row"><button class="go sun" data-act="t_try" data-v="'+c.id+'">Try a day in this job</button></div></article>';}).join("")+
- '<div class="row wrap"><button class="ghost" data-act="t_more">Show three others</button>'+tBack("t-known")+'</div>'+tSkip();}
+ return tStep("Intake question "+i+" of 4")+'<h2>'+q[0]+'</h2>'+(q[1]?'<p class="muted">'+q[1]+'</p>':'')+tAsk(q[4])+'<div class="opts two">'+q[3].map(function(e){var on=multi?cur.indexOf(e[0])>-1:cur===e[0];return tOpt("q"+q[2],e[0],e[1],e[2],on);}).join("")+'</div>'+
+ fol+tBox("q"+i,"What did "+n+" say?"+(fol?"":" (optional)"))+'<div class="row"><button class="go sun" data-act="t_go" data-v="'+(i<4?"t-q"+(i+1):"t-known")+'"'+((multi?cur.length:cur)?"":" disabled")+'>Next</button>'+tBack(i>1?"t-q"+(i-1):"t-dir")+'</div>';}
+function tJobCard(c,mode){var t=T(),n=tNm(),no=(t.noint||[]).indexOf(c.id)>-1;
+ var btns=mode==="app"?'<button class="go sun" data-act="t_try" data-v="'+c.id+'" data-s="app">Try a day in this job</button>':'<button class="go sun" data-act="t_try" data-v="'+c.id+'" data-s="student">Try a day: '+n+' asked for this</button><button class="go" data-act="t_try" data-v="'+c.id+'" data-s="teacher">Try a day: my pick from the interview</button>';
+ return '<article class="card job"><h3>'+c.name+'</h3><p class="small">'+c.blurb+'</p><div class="chips"><span class="chip pay">About '+payTxt(c)+'</span><span class="chip">'+pathChip(c)+'</span></div><div class="row wrap">'+btns+'<button class="ghost tno" data-act="t_noint" data-v="'+c.id+'" aria-pressed="'+no+'">'+(no?"✓ Not interested (undo)":n+" isn't interested")+'</button></div></article>';}
+function tNoIntCard(){var t=T(),n=tNm(),l=(t.noint||[]);if(!l.length)return "";return '<div class="card tnoint"><p class="small"><b>'+n+' isn\'t interested in:</b> '+l.map(function(id){return BY[id].name+' <button class="link" data-act="t_noint" data-v="'+id+'">undo</button>';}).join(" · ")+'</p><p class="small muted">These won\'t be recommended, and the Level 1 draft will note them.</p></div>';}
+function vTMatches(){var t=T(),n=tNm(),pk=t.pick||"app",h=tStep("Try up to "+T_MAX+" jobs")+'<p class="tcount">'+t.explore.length+' of '+T_MAX+' jobs tried</p><h2>Pick a job to try together</h2>';
+ h+='<div class="card"><h3>How do you want to choose the next job?</h3><div class="opts two">'+tOpt("pick","app","Let Try a Day pick","Based only on "+tPoss()+" answers and reactions so far",pk==="app")+tOpt("pick","teacher","Choose a specific job","Search for a job "+n+" asked about, or one you think fits from the interview",pk==="teacher")+'</div><p class="small muted">The Level 1 draft notes who chose each job.</p></div>'+tNoIntCard();
+ if(pk==="app"){var l=tRanked(),pages=Math.max(1,Math.ceil(l.length/3));if(t.page>=pages)t.page=0;var show=l.slice(t.page*3,t.page*3+3);
+  h+='<p class="muted">These fit '+tPoss()+' answers. Let '+n+' choose. If '+n+' says they have no interest in one, tap "'+n+' isn\'t interested."</p>'+(t.page===0?(daGap(t.env,t.path,(t.matters&&t.matters.length)?t.matters:(t.matter?[t.matter]:[]))?daNote("teacher"):comboNote(tAnswers(),"teacher",n)):'')+
+  show.map(function(c){return tJobCard(c,"app");}).join("")+'<div class="row wrap"><button class="ghost" data-act="t_more">Show three others</button>'+tBack("t-known")+'</div>';}
+ else{h+='<form class="card search" id="tjsearch"><label for="tjq">Search for a job to try</label><div class="row"><input id="tjq" type="search" autocomplete="off" value="'+esc(t.jq||"")+'" placeholder="For example: chef, mechanic, nurse"><button class="go" type="submit">Search</button></div></form><div id="tjres">';
+  if(t.jhits){var ids=(t.jhits.ids||[]).filter(function(id){return t.tried.indexOf(id)<0;});
+   h+=ids.length?'<p class="small muted">'+(t.jhits.kind==="found"?"Jobs that match:":"We don't have that exact job. Closest jobs in Try a Day:")+'</p>'+ids.slice(0,4).map(function(id){return tJobCard(BY[id],"teacher");}).join(""):'<p class="note">We couldn\'t find that job in Try a Day. Try another word.</p>';}
+  h+='</div><div class="row">'+tBack("t-known")+'</div>';}
+ return h+tSkip();}
 function vTUnsure(){var n=tNm();return tStep("Still deciding")+'<h2>'+n+' hasn\'t found a job to aim for yet</h2><p>That\'s okay. The assessment will note that '+n+' is unsure and needs continued support to learn about careers and interests.</p>'+
  tAsk('"You\'ve tried a day in three jobs. How are you feeling about choosing a career right now? What would help you figure it out?"')+tBox("unsure","Record "+n+"\'s words. Try to get at least one direct quote.")+
  '<div class="row"><button class="go sun" data-act="t_go" data-v="t-l1">Next: finish the Level 1 assessment</button>'+tBack("t-check")+'</div>';}
@@ -2664,42 +2720,56 @@ function vTReady(){var t=T(),n=tNm(),j=tGoalJobs();return tStep("Interview compl
  '<div class="row"><button class="go sun" data-act="t_build" data-v="s1">Prepare transition-related information</button>'+tBack("t-l1")+'</div>';}
 
 /* ---------- drafts ---------- */
+/* Drafts are written as outlines: a line ending in ":" is a subheading, a line starting with "• " is a bullet.
+   Teachers can edit them freely; tFmt() turns them into headings and bullet lists when copied. */
+function tOut(head,items){items=items.filter(Boolean);return items.length?(head?head+"\n":"")+items.map(function(b){return "• "+b;}).join("\n"):"";}
+function tJoin(parts){return parts.filter(Boolean).join("\n\n");}
+function tCap(x){return x.charAt(0).toUpperCase()+x.slice(1);}
 function tL1Draft(){var t=T(),n=tNmRaw(),o=[];
- /* 1. Vocational interests, in three paragraphs: what the student said at intake; reactions to jobs explored; top matches and suggestions */
- var a=[],a2=[],a3=[];
- if(t.known==="yes")a.push("When asked about future careers, "+n+" identified a career goal"+(t.stated?" of becoming "+tA(t.stated):"")+".");else if(t.known==="maybe")a.push("When asked about future careers, "+n+" had some ideas but was not sure.");else if(t.known==="no")a.push("When asked about future careers, "+n+" did not yet know what career to pursue.");
- var kn=tNote("known");if(kn)a.push(kn);
- if(t.env.length)a.push(n+" prefers work that is "+tList(t.env.map(function(e){return {out:"outdoors",move:"physically active",desk:"at a desk",people:"with people",hands:"hands-on",travel:"in different places"}[e];}))+".");
+ /* 1a. Career interests and preferences (intake) */
+ var k1=[];if(t.known==="yes")k1.push(n+" has a career goal"+(t.stated?" of becoming "+tA(t.stated):"")+".");else if(t.known==="maybe")k1.push(n+" has some ideas but is not sure yet.");else if(t.known==="no")k1.push(n+" does not yet know what career to pursue.");k1.push(tNote("known"));
+ var k2=[];if(t.env.length)k2.push(n+" prefers work that is "+tList(t.env.map(function(e){return {out:"outdoors",move:"physically active",desk:"at a desk",people:"with people",hands:"hands-on",travel:"in different places"}[e];}))+".");
+ var cts=(t.cats||[]).map(function(k){return catName(k).toLowerCase();});if(cts.length===1)k2.push(n+" is most interested in "+cts[0]+" careers.");else if(cts.length>1)k2.push(n+" is most interested in careers in "+tList(cts)+".");
+ k2.push(tNote("q1"));k2.push(tNote("q4"));
  var mts=(t.matters&&t.matters.length?t.matters:(t.matter?[t.matter]:[])).map(function(m){return tLow(MATTER.filter(function(x){return x[0]===m;})[0][1]);});
- if(mts.length===1)a.push("What matters most to "+n+" in a job is "+mts[0]+".");else if(mts.length>1)a.push("When asked what matters most in a job, "+n+" named "+tList(mts)+".");
- if(t.path)a.push("After high school, "+n+" is interested in "+{earn:"earning while learning through paid training or an apprenticeship",short:"a shorter program of 2 years or less",college:"a 4-year college",unsure:"exploring options and is not sure yet"}[t.path]+".");
- ["q1","q2","q3"].forEach(function(k){var x=tNote(k);if(x)a.push(x);});
- if(t.money&&t.money!=="unsure")a.push(n+"'s yearly pay goal is "+tLow(tMoneyLabel(t.money))+".");else if(t.money==="unsure")a.push(n+" is not yet sure how much money they would like to earn.");
- var mn=tNote("money");if(mn)a.push(mn);
- var it=tNote("l1_int");if(it)a.push(it);
- if(t.tried.length){a2.push("Using the Try a Day career exploration tool, "+n+" explored a typical workday as "+tList(t.tried.map(function(id){return tA(tJob(BY[id]));}))+".");
-  t.tried.forEach(function(id){var c=BY[id],v=t.verdict[id]||{};var s2=v.like==="yes"?n+" said they would like to work as "+tA(tJob(c)):v.like==="no"?n+" said they would not like to work as "+tA(tJob(c)):n+" was not sure about working as "+tA(tJob(c));
-   s2+=v.pay==="yes"?", and felt the typical pay (about "+payTxt(c)+") fits their goals.":v.pay==="no"?", and felt the typical pay (about "+payTxt(c)+") does not fit their goals.":", and was unsure whether the typical pay (about "+payTxt(c)+") fits their goals.";a2.push(s2);
-   var x=tNote("like_"+id);if(x)a2.push(x);var y=tNote("pay_"+id);if(y)a2.push(y);});
-  var li=tTraits(1).slice(0,4),di=tTraits(-1).slice(0,3);
-  if(li.length)a2.push(n+" responded positively to tasks involving "+tList(tTraitTxt(li))+".");
-  if(di.length)a2.push(n+" was less interested in tasks involving "+tList(tTraitTxt(di))+".");}
- else a2.push(n+" has not yet explored a specific job with the Try a Day career exploration tool.");
- if(tIsUnsure()){a3.push("After exploring three careers, "+n+" is unsure of career interests and needs continued support to develop knowledge of careers and interests.");var u=tNote("unsure");if(u)a3.push(u);}
- var nx=tNextJobs();if(nx.jobs.length)a3.push((nx.guess?"Based on "+tPoss()+" answers and reactions, "+tPoss()+" top career matches":"Career details for "+tPoss()+" career goal"+(nx.jobs.length>1?"s":""))+" (from Try a Day, using U.S. Bureau of Labor Statistics pay data): "+nx.jobs.map(function(c){return c.name+": typical pay about "+payTxt(c)+"; training: "+tLow(c.pathText.replace(/\.$/,""))+"; key skills: "+c.skills.map(tLow).join(", ");}).join(". ")+".");
- var ns=tNextSentence();if(ns)a3.push("Based on this information, "+ns);
- o.push([a,a2,a3].filter(function(x){return x.length;}).map(function(x){return x.join(" ");}).join("\n\n"));
+ var k3=[];if(mts.length===1)k3.push("What matters most to "+n+" in a job is "+mts[0]+".");else if(mts.length>1)k3.push(n+" named "+tList(mts)+".");k3.push(tNote("q3"));
+ var k4=[];if(t.path)k4.push(n+" is interested in "+{earn:"earning while learning through paid training or an apprenticeship",short:"a shorter program of 2 years or less",college:"a 4-year college",unsure:"exploring options and is not sure yet"}[t.path]+".");k4.push(tNote("q2"));
+ if(t.money&&t.money!=="unsure"&&tMoneyLabel(t.money))k4.push(n+"'s yearly pay goal is "+tLow(tMoneyLabel(t.money))+".");else if(t.money==="unsure")k4.push(n+" is not yet sure how much money they would like to earn.");k4.push(tNote("money"));
+ var k5=[tNote("l1_int")];
+ o.push(tJoin([tOut("About future careers, "+n+" said:",k1),tOut("About the kind of work "+n+" wants, "+n+" said:",k2),tOut("About what matters most in a job, "+n+" said:",k3),tOut("About plans after high school, "+n+" said:",k4),tOut("About the work and activities "+n+" enjoys, "+n+" said:",k5)]));
+ /* 1b. Reactions to the jobs explored */
+ var r=[];
+ if(t.tried.length){var SRC={student:"chosen by "+n,app:"recommended by Try a Day, based solely on "+tPoss()+" answers",teacher:"selected by the teacher based on the interview"};
+  r.push(tOut("Jobs "+n+" explored with the Try a Day career exploration tool:",t.tried.map(function(id){return BY[id].name+" ("+SRC[(t.src||{})[id]||(id===t.target&&t.known==="yes"?"student":"app")]+")";})));
+  t.tried.forEach(function(id){var c=BY[id],v=t.verdict[id]||{},b=[];
+   b.push(v.like==="yes"?n+" would like to work as "+tA(tJob(c))+".":v.like==="no"?n+" would not like to work as "+tA(tJob(c))+".":n+" is not sure about working as "+tA(tJob(c))+".");
+   b.push(v.pay==="yes"?"The typical pay, about "+payTxt(c)+", fits "+tPoss()+" goals.":v.pay==="no"?"The typical pay, about "+payTxt(c)+", does not fit "+tPoss()+" goals.":n+" is unsure whether the typical pay, about "+payTxt(c)+", fits their goals.");
+   b.push(tNote("like_"+id));b.push(tNote("pay_"+id));[0,1,2,3].forEach(function(m){b.push(tNote("day_"+id+"_"+m));});
+   r.push(tOut("About being "+tA(tJob(c))+", "+n+" said:",b));});
+  var li=tTraits(1).slice(0,4),di=tTraits(-1).slice(0,3),ov=[];
+  if(li.length)ov.push(n+" responded positively to tasks involving "+tList(tTraitTxt(li))+".");
+  if(di.length)ov.push(n+" was less interested in tasks involving "+tList(tTraitTxt(di))+".");
+  var yes=tInterested().map(function(id){return "becoming "+tA(tJob(BY[id]));}),noL=(t.noint||[]).concat(t.tried.filter(function(id){return (t.verdict[id]||{}).like==="no"&&(t.noint||[]).indexOf(id)<0;})).map(function(id){return tA(tJob(BY[id]));});
+  var orL=function(l){return l.length<2?(l[0]||""):l.slice(0,-1).join(", ")+" or "+l[l.length-1];};
+  if(yes.length&&noL.length)ov.push(n+" is interested in "+tList(yes)+", but is not interested in becoming "+orL(noL)+".");else if(noL.length)ov.push(n+" stated that they are not interested in becoming "+orL(noL)+".");
+  r.push(tOut("Overall:",ov));}
+ else{var nl=(t.noint||[]).map(function(id){return tA(tJob(BY[id]));});r.push(tOut("Jobs explored with the Try a Day career exploration tool:",[n+" has not yet explored a specific job with the Try a Day career exploration tool."]));if(nl.length)r.push(tOut("Overall:",[n+" stated that they are not interested in becoming "+(nl.length<2?nl[0]:nl.slice(0,-1).join(", ")+" or "+nl[nl.length-1])+"."]));}
+ o.push(tJoin(r));
+ /* 1c. Top career matches and recommendations */
+ var m=[];
+ if(tIsUnsure())m.push(tOut("Continued support:",["After exploring three careers, "+n+" is unsure of career interests and needs continued support to develop knowledge of careers and interests.",tNote("unsure")]));
+ var nx=tNextJobs();if(nx.jobs.length)m.push(tOut(nx.guess?"Based solely on "+tPoss()+" answers and reactions, Try a Day's top career matches for "+n+(t.noint&&t.noint.length?" (not including jobs "+n+" said they have no interest in)":"")+":":"Career goal"+(nx.jobs.length>1?"s":"")+":",nx.jobs.map(function(c){return c.name+": typical pay about "+payTxt(c)+" (U.S. Bureau of Labor Statistics); training: "+tLow(c.pathText.replace(/\.$/,""))+"; key skills: "+c.skills.map(tLow).join(", ")+".";})));
+ var bits=tNextBits();if(bits.length)m.push(tOut("Recommended next steps"+(nx.guess?" while "+n+" continues to explore careers":" toward this goal")+":",bits.map(function(b){return tCap(b)+".";})));
+ o.push(tJoin(m));
  /* 2. Academic strengths and functional skills */
- var b=[],ac=(t.sel.acad||[]).map(function(k){return tLow(T_ACAD.filter(function(x){return x[0]===k;})[0][1]);}),fu=(t.sel.func||[]).map(function(k){return tLow(T_FUNC.filter(function(x){return x[0]===k;})[0][1]);});
- if(ac.length)b.push(n+" reports academic strengths in "+tList(ac)+".");var x1=tNote("l1_acad");if(x1)b.push(x1);
- if(fu.length)b.push("Outside of academics, "+n+"'s strengths include "+tList(fu)+".");var x2=tNote("l1_func");if(x2)b.push(x2);
- o.push(b.join(" "));
+ var ac=(t.sel.acad||[]).map(function(k){return tLow(T_ACAD.filter(function(x){return x[0]===k;})[0][1]);}),fu=(t.sel.func||[]).map(function(k){return tLow(T_FUNC.filter(function(x){return x[0]===k;})[0][1]);});
+ o.push(tJoin([tOut("About academic strengths, "+n+" said:",[ac.length?n+" reports academic strengths in "+tList(ac)+".":"",tNote("l1_acad")]),tOut("About strengths outside of class, "+n+" said:",[fu.length?n+"'s strengths include "+tList(fu)+".":"",tNote("l1_func")])]));
  /* 3. Learning style */
- var c3=[],le=(t.sel.learn||[]).map(function(k){return T_LEARNTXT[k];});if(le.length)c3.push(n+" learns best by "+tList(le)+".");var x3=tNote("l1_learn");if(x3)c3.push(x3);o.push(c3.join(" "));
+ var le=(t.sel.learn||[]).map(function(k){return T_LEARNTXT[k];});o.push(tOut("About how "+n+" learns best, "+n+" said:",[le.length?n+" learns best by "+tList(le)+".":"",tNote("l1_learn")]));
  /* 4. Work-related behaviors */
  var d=[];T_BEH.forEach(function(bh){var r=(t.sel["beh_"+bh[0]]||[])[0];if(r)d.push(n+" "+T_BEHTXT[bh[0]][r]+".");var xx=tNote("beh_"+bh[0]);if(xx)d.push(xx);});
- var ob=tPara(t.notes.tobs||"");if(ob)d.push("Teacher observation: "+tEnd(ob));tQuotes(t.notes.tobs||"").forEach(function(q){d.push('Teacher noted, "'+q+'"'+(/[.!?]$/.test(q)?"":"."));});
- o.push(d.join(" "));
+ var ob=tPara(t.notes.tobs||""),tb=[];if(ob)tb.push(tEnd(ob));tQuotes(t.notes.tobs||"").forEach(function(q){tb.push('Teacher noted, "'+q+'"'+(/[.!?]$/.test(q)?"":"."));});
+ o.push(tJoin([tOut("About work habits and behavior, "+n+" said:",d),tOut("Teacher observations:",tb)]));
  return o;}
 function tPlop(){var t=T(),n=tNmRaw(),j=tGoalJobs(),li=tTraits(1).slice(0,3),s=[],dipN=(T_DIP.filter(function(x){return x[0]===t.opts.diploma;})[0]||[null,""])[1],cn=tCareerNames();
  s.push(n+" is a"+(/^(8|11)/.test(t.grade)?"n":"")+" "+(t.grade==="ungraded"?"":t.grade+"th-grade ")+"student. A Level 1 vocational assessment interview was completed in "+tMonthYear()+".");
@@ -2744,15 +2814,20 @@ function tStaff0(x,after){var n=tNmRaw(),w=(x.split(/\s+/)[0]||"").replace(/[^A-
  if(after){if(T_AFTER.indexOf(w)>-1)return tYou(n+" will be prepared to "+tLow(x));return tYou(x);}
  var m=T_STAFF[w];if(!m)return tYou(x);if(x.indexOf(" ")<0)return tYou(n+" "+m+".");
  return tYou(n+" "+m+" "+(/ in [a-z]+ing$/.test(m)?tGerundTail(rest):rest));}
-function tStaffStep(txt,after){return sentences(txt).map(function(x){return tStaff(x,after);}).join(" ");}
+function tStaffStep(txt,after){var n=tNmRaw();return sentences(txt).map(function(x){return tStaff(x,after);}).join(" ").replace(new RegExp("\\b"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+" (speak|want|like|live|need|know|enjoy|love|use|work)\\b","g"),function(m,v){return n+" "+v+"s";}).replace(new RegExp("\\b"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+" have\\b","g"),n+" has");}
 function tNextDraft(){var n=tNmRaw(),x=tNext(),o=[];if(!x.main)return "";
  if(x.guess)o.push("Because "+n+" is still exploring, these recommendations are based on "+tPoss()+" top career matches: "+tList(x.jobs.map(function(c){return c.name;}))+".");
- if(x.classes.length)o.push("Classes: "+n+" will be scheduled to take "+tList(x.classes)+".");
- if(x.clubs.length)o.push("Clubs and activities: "+n+" will be encouraged and supported to participate in "+tList(x.clubs.map(tLow))+".");
- (x.guess?x.jobs.slice(0,1):x.jobs).forEach(function(c){o.push("Steps toward becoming "+tA(tJob(c))+":");stepPairs(c,x.gr).forEach(function(p){var lab=p[0].replace(/^If you haven't yet$/,"If not yet completed");o.push("• "+lab+": "+tStaffStep(p[1],/^After graduation/.test(p[0])));});o.push("• Note: "+tYou(c.apply.replace(/^Honest note:\s*/i,"").replace(/^./,function(m){return m.toUpperCase();})));});
- if(x.progs.length){o.push("Programs: "+n+" will be assisted in exploring these programs:");x.progs.forEach(function(p){var u=p.links?p.links[0][1]:searchURL(p.search);o.push("• "+(p.s||p.t.split(":")[0])+(p.gl?" ("+p.gl+")":"")+": "+u);});}
- o.push("These steps will be reviewed with "+n+" and the school counselor.");
- return o.join("\n");}
+ if(x.classes.length){o.push("");o.push("Classes "+n+" will be scheduled to take:");x.classes.forEach(function(c){o.push("• "+tCap(c));});}
+ if(x.clubs.length){o.push("");o.push("Clubs and activities "+n+" will be encouraged and supported to join:");x.clubs.forEach(function(c){o.push("• "+c);});}
+ (x.guess?x.jobs.slice(0,1):x.jobs).forEach(function(c){o.push("");o.push("Steps toward becoming "+tA(tJob(c))+":");stepPairs(c,x.gr).forEach(function(p){var lab=p[0].replace(/^If you haven't yet$/,"If not yet completed");o.push("• "+lab+": "+tStaffStep(p[1],/^After graduation/.test(p[0])));});o.push("• Note: "+tYou(c.apply.replace(/^Honest note:\s*/i,"").replace(/^./,function(m){return m.toUpperCase();})));});
+ if(x.progs.length){o.push("");o.push("Programs "+n+" will be assisted in exploring:");x.progs.forEach(function(p){var u=p.links?p.links[0][1]:searchURL(p.search);o.push("• "+(p.s||p.t.split(":")[0])+(p.gl?" ("+p.gl+")":"")+": "+u);});}
+ o.push("");o.push("These steps will be reviewed with "+n+" and the school counselor.");
+ return o.join("\n").replace(/^\n+/,"");}
+function tNextBits(){var x=tNext();if(!x.main)return [];var bits=[];
+ if(x.guess)bits.push("completing a career interest inventory");
+ if(x.classes.length)bits.push("taking "+tList(x.classes.slice(0,2)));
+ if(x.clubs.length)bits.push((x.guess?"trying ":"joining ")+tLow(x.clubs[0]));
+ if(x.guess)bits.push("completing a job shadow or internship to learn more about careers");else if(x.post)bits.push(x.post+" during senior year");return bits;}
 function tNextSentence(){var n=tNmRaw(),x=tNext();if(!x.main)return "";var bits=[];
  if(x.guess)bits.push("completing a career interest inventory");
  if(x.classes.length)bits.push("taking "+tList(x.classes.slice(0,2)));
@@ -2783,7 +2858,7 @@ function tNeeds(){var t=T(),n=tNmRaw();if(!t.rel.needs)return "Not applicable";v
  s.push(n+" will be instructed in "+tList(sk)+".");
  var le=(t.sel.learn||[]).slice(0,2).map(function(k){return T_LEARNTXT[k];});if(le.length)s.push("Instruction will be provided through "+tList(le)+", which matches how "+n+" learns best.");
  s.push(n+" will be provided with opportunities to learn about "+(c?"the training and skills needed to become "+tA(c):"careers that match "+tPoss()+" interests")+".");
- return s.join(" ");}
+ s[0]=s[0].replace("In consideration of "+tPoss()+" present levels of performance, ","");return tOut("In consideration of "+tPoss()+" present levels of performance:",s);}
 function tActs(){var t=T(),n=tNmRaw(),R=t.rel,c=tCareerName(),cl=tClasses(),o=[],na=["Not applicable","Not applicable"];
  var ef0=tEF(),efA=ef0.length&&!R.rels?" "+n+" will be provided with academic supports for executive functioning, including regular check-ins with a teacher or case manager and support with "+tList(ef0.map(function(k){return T_EFSUP[k];}))+"."+tEFNotes():"";
  o.push(R.instr?[n+" will be instructed in "+tList((cl.length?cl:["career exploration"]).concat(["self-advocacy skills"]))+(tNeedSkills().length?", and in "+tList(tNeedSkills()):"")+"."+efA,"School district: special education teacher and subject-area teachers"]:na);
@@ -2799,33 +2874,51 @@ function tActs(){var t=T(),n=tNmRaw(),R=t.rel,c=tCareerName(),cl=tClasses(),o=[]
  o.push(R.fva?[n+" will be provided with an updated Level 1 vocational assessment each year"+(c?" and a situational assessment in a work setting related to a career as "+tA(c):" and situational assessments in work settings connected to "+tPoss()+" interests")+".","School district: special education teacher and transition coordinator"]:na);
  return o;}
 var T_SECS={s1:{title:"Level 1 Student Vocational Assessment and PLOP Student Strengths",next:"rel"},s2:{title:"Measurable Postsecondary Goals",next:"s3"},s3:{title:"Transition Needs",next:"s4"},s4:{title:"Coordinated Set of Transition Activities",next:"done"}};
-function tCells(sec){var t=T();if(sec==="s1"){var l=tL1Draft();return [["l1_0",l[0]],["l1_1",l[1]],["l1_2",l[2]],["l1_3",l[3]],["next",tNextDraft()],["plop",tPlop()]];}
+function tCells(sec){var t=T();if(sec==="s1"){var l=tL1Draft();return [["l1_0a",l[0]],["l1_0b",l[1]],["l1_0c",l[2]],["l1_1",l[3]],["l1_2",l[4]],["l1_3",l[5]],["next",tNextDraft()],["plop",tPlop()]];}
  if(sec==="s2"){var g=tGoals();return [["g_0",g[0]],["g_1",g[1]],["g_2",g[2]]];}
  if(sec==="s3")return [["needs",tNeeds()]];
  var a=tActs(),o=[];a.forEach(function(r,i){o.push(["a"+i+"_s",r[0]]);o.push(["a"+i+"_r",r[1]]);});return o;}
 function tBuild(sec,force){var t=T();tCells(sec).forEach(function(c){if(force||t.drafts[c[0]]==null){t.drafts[c[0]]=c[1];t.dq[c[0]]=tQuotes(c[1]);}});}
 function tQuoteWarn(key){var t=T(),txt=t.drafts[key]||"",miss=(t.dq[key]||[]).filter(function(q){return txt.indexOf(q)<0;});
  return miss.length?'<p class="note qwarn" role="alert">A student quote in this box was changed or removed. Quotes must stay word for word: '+miss.map(function(q){return "“"+esc(q)+"”";}).join(", ")+' <button class="link" data-act="t_restore" data-v="'+key+'">Put the original draft back</button></p>':'';}
-function tCell(key,label,rows){return '<div class="tcell"><div class="tcellh"><label for="td_'+key+'">'+label+'</label><button class="ghost small" data-act="t_copycell" data-v="'+key+'">'+(T().copied===key?"Copied ✓":"Copy this box")+'</button></div><textarea id="td_'+key+'" data-tdraft="'+key+'" rows="'+Math.max(rows||3,Math.ceil((T().drafts[key]||"").length/42)+1)+'">'+esc(T().drafts[key]||"")+'</textarea><div class="qslot" data-qslot="'+key+'">'+tQuoteWarn(key)+'</div></div>';}
+function tCell(key,label,rows){return '<div class="tcell"><div class="tcellh"><label for="td_'+key+'">'+label+'</label><button class="ghost small" data-act="t_copycell" data-v="'+key+'">'+(T().copied===key?"Copied ✓":"Copy this box")+'</button></div><textarea id="td_'+key+'" data-tdraft="'+key+'" rows="'+Math.max(rows||3,String(T().drafts[key]||"").split("\n").reduce(function(a,l){return a+Math.max(1,Math.ceil(l.length/46));},0)+1)+'">'+esc(T().drafts[key]||"")+'</textarea><div class="qslot" data-qslot="'+key+'">'+tQuoteWarn(key)+'</div></div>';}
 var T_L1LBL=["Vocational interests","Academic strengths and functional skills","Learning style preferences","Work-related behaviors"];
 var T_GLBL=["Education/Training","Employment","Independent Living Skills (when appropriate)"];
 var T_ALBL=["Instruction","Related Services","Community Experiences","Development of Employment and Other Post-school Adult Living Objectives","Acquisition of Daily Living Skills (if applicable)","Functional Vocational Assessment (if applicable)"];
-function tSecText(sec,html){var d=T().drafts,e=function(s){return html?esc(s||"").replace(/\n\n/g,"<br><br>").replace(/\n/g,"<br>"):(s||"");};
- var tb=function(rows){return html?'<table border="1" style="border-collapse:collapse">'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td style="padding:6px;vertical-align:top">'+e(c)+'</td>';}).join("")+'</tr>';}).join("")+'</table>':rows.map(function(r){return r.join(": ");}).join("\n\n");};
- var h=function(s){return html?'<p><b>'+s+'</b></p>':s+"\n";};
- if(sec==="s1")return h("Level 1 Student Vocational Assessment")+tb(T_L1LBL.map(function(l,i){return [l,d["l1_"+i]];}))+(html?"":"\n\n")+h("Recommended next steps")+(html?'<p>'+esc(d.next||"").replace(/\n/g,"<br>")+'</p>':(d.next||"")+"\n\n")+h("PLOP (Present Levels of Performance) Student Strengths Section")+tb([[d.plop]]);
- if(sec==="s2")return h("Measurable Postsecondary Goals")+tb(T_GLBL.map(function(l,i){return [l+":",d["g_"+i]];}));
- if(sec==="s3")return h("Transition Needs")+tb([[d.needs]]);
- return h("Coordinated Set of Transition Activities")+tb([["Needed activities to facilitate the student’s movement from school to post-school activities","Service/Activity","School District/Agency Responsible"]].concat(T_ALBL.map(function(l,i){return [l,d["a"+i+"_s"],d["a"+i+"_r"]];})));}
+function tFmt(txt,html){txt=String(txt||"").replace(/\r/g,"");if(!html)return txt;var out=[],ul=false;
+ txt.split("\n").forEach(function(line){var l=line.trim(),b=/^[•\-\*]\s+/.test(l);
+  if(b){if(!ul){out.push('<ul>');ul=true;}out.push('<li style="font-size:11pt">'+esc(l.replace(/^[•\-\*]\s+/,""))+'</li>');return;}
+  if(ul){out.push('</ul>');ul=false;}if(!l)return;
+  out.push(/:$/.test(l)&&l.length<160?'<p style="font-size:11pt;margin:10px 0 2px"><b>'+esc(l)+'</b></p>':'<p style="font-size:11pt">'+esc(l)+'</p>');});
+ if(ul)out.push('</ul>');return out.join("");}
+var T_VOC=[["l1_0a","Career interests and preferences"],["l1_0b","Reactions to the jobs explored"],["l1_0c","Top career matches and recommendations"]];
+/* doc: list of blocks [level, title] or ["t", key] (draft text) or ["table", rows] */
+function tDocBlocks(sec){var d=T().drafts,b=[];
+ if(sec==="s1"){b.push(["h2","Level 1 Student Vocational Assessment"],["h3","Vocational interests"]);T_VOC.forEach(function(v){b.push(["h4",v[1]],["t",v[0]]);});
+  b.push(["h3",T_L1LBL[1]],["t","l1_1"],["h3",T_L1LBL[2]],["t","l1_2"],["h3",T_L1LBL[3]],["t","l1_3"],["h3","Recommended next steps"],["t","next"],["h2","PLOP (Present Levels of Performance): Student Strengths"],["t","plop"]);}
+ else if(sec==="s2"){b.push(["h2","Measurable Postsecondary Goals"]);T_GLBL.forEach(function(l,i){b.push(["h3",l],["t","g_"+i]);});}
+ else if(sec==="s3")b.push(["h2","Transition Needs"],["t","needs"]);
+ else b.push(["h2","Coordinated Set of Transition Activities"],["table",[["Needed activities to facilitate the student’s movement from school to post-school activities","Service/Activity","School District/Agency Responsible"]].concat(T_ALBL.map(function(l,i){return [l,d["a"+i+"_s"]||"",d["a"+i+"_r"]||""];}))]);
+ return b;}
+function tDoc(secs,html){var d=T().drafts,o=[],hs={h1:"20pt",h2:"16pt",h3:"14pt",h4:"12.5pt"};
+ secs.forEach(function(sec){tDocBlocks(sec).forEach(function(x){
+  if(/^h\d$/.test(x[0]))o.push(html?'<'+x[0]+' style="font-size:'+hs[x[0]]+'">'+esc(x[1])+'</'+x[0]+'>':(x[0]==="h2"?"\n"+x[1].toUpperCase():x[1])+"\n");
+  else if(x[0]==="t")o.push(html?tFmt(d[x[1]]||"",true):(d[x[1]]||"")+"\n");
+  else o.push(html?'<table border="1" style="border-collapse:collapse;width:100%">'+x[1].map(function(r,ri){return '<tr>'+r.map(function(c){return '<td style="padding:6px;vertical-align:top">'+(ri===0?'<b>'+esc(c)+'</b>':tFmt(c,true))+'</td>';}).join("")+'</tr>';}).join("")+'</table>':x[1].map(function(r){return r.join(" | ");}).join("\n")+"\n");});});
+ return html?o.join(""):o.join("\n").replace(/\n{3,}/g,"\n\n").trim();}
+function tSecText(sec,html){return tDoc([sec],html);}
+function tAllDoc(html){var ss=["s1","s2","s3","s4"];ss.forEach(function(x){tBuild(x,false);});var t=T(),title="Transition-Related Information: "+tNmRaw();
+ return html?'<h1 style="font-size:20pt">'+esc(title)+'</h1>'+tDoc(ss,true):title.toUpperCase()+"\n\n"+tDoc(ss,false);}
+function tCopyAllBtn(where){var t=T();return '<div class="row wrap tcopyall"><button class="go sun" data-act="t_copyall">'+(t.copied==="all"?"Copied ✓":"Copy all")+'</button><span class="small muted">All four sections, with headings and bullet points, ready to paste into Google Docs. Includes your edits.</span></div>';}
 function vTSec(sec){var t=T(),S1=T_SECS[sec],body="";var num={s1:1,s2:2,s3:3,s4:4}[sec];
- if(sec==="s1")body='<h3>Level 1 Student Vocational Assessment</h3>'+T_L1LBL.map(function(l,i){return tCell("l1_"+i,l,7);}).join("")+'<h3>Recommended next steps</h3><p class="small muted">Classes, activities, steps toward the career and programs to look into, like the student report in Try a Day.</p>'+tCell("next","Recommended next steps",12)+'<h3>PLOP (Present Levels of Performance) Student Strengths Section</h3><p class="small muted">One short paragraph with the key ideas from the assessment, including a one-sentence summary of the next steps.</p>'+tCell("plop","Student strengths",5);
+ if(sec==="s1")body='<h3>Level 1 Student Vocational Assessment</h3><h4 class="tgroup">Vocational interests</h4>'+T_VOC.map(function(v){return tCell(v[0],v[1],8);}).join("")+T_L1LBL.slice(1).map(function(l,i){return tCell("l1_"+(i+1),l,6);}).join("")+'<h3>Recommended next steps</h3><p class="small muted">Classes, activities, steps toward the career and programs to look into, like the student report in Try a Day.</p>'+tCell("next","Recommended next steps",12)+'<h3>PLOP (Present Levels of Performance) Student Strengths Section</h3><p class="small muted">One short paragraph with the key ideas from the assessment, including a one-sentence summary of the next steps.</p>'+tCell("plop","Student strengths",5);
  else if(sec==="s2")body=T_GLBL.map(function(l,i){return tCell("g_"+i,l,3);}).join("");
  else if(sec==="s3")body='<p class="small muted">In consideration of present levels of performance, transition service needs of the student that focus on the student\'s courses of study, taking into account the student\'s strengths, preferences and interests as they relate to transition from school to post-school activities:</p>'+tCell("needs","Transition needs",6);
  else body=T_ALBL.map(function(l,i){return '<div class="card tact"><h4>'+l+'</h4>'+tCell("a"+i+"_s","Service/Activity",3)+tCell("a"+i+"_r","School District/Agency Responsible",2)+'</div>';}).join("");
- return tStep("Section "+num+" of 4")+'<h2>'+S1.title+'</h2>'+
- '<div class="card treview"><p><b>Read and revise this draft.</b> Change anything that isn\'t accurate or doesn\'t sound like '+tNm()+'. Words in quotation marks are the student\'s and must stay exactly as they are.</p></div>'+body+
+ return tStep("Section "+num+" of 4")+'<h2>'+S1.title+'</h2>'+tCopyAllBtn()+
+ '<div class="card treview"><p><b>Read and revise this draft.</b> Change anything that isn\'t accurate or doesn\'t sound like '+tNm()+'. Words in quotation marks are the student\'s and must stay exactly as they are.</p><p class="small">A line ending in a colon becomes a bold subheading, and a line starting with • (or -) becomes a bullet point when you copy.</p></div>'+body+
  '<div class="row wrap"><button class="go sun" data-act="t_copysec" data-v="'+sec+'">'+(t.copied===sec?"Copied ✓":"Copy this whole section")+'</button><button class="ghost" data-act="t_rebuild" data-v="'+sec+'">Rebuild draft from the interview</button></div>'+
- '<div class="card tremind"><p>📋 <b>Reminder:</b> paste this into '+tPoss()+' <b>Transition Related Information for Students with IEPs</b> document before you go on. Use "Copy this box" to paste into one table cell at a time.</p></div>'+
+ '<div class="card tremind"><p>📋 <b>Reminder:</b> paste this into '+tPoss()+' <b>Transition Related Information for Students with IEPs</b> document before you go on. Use "Copy this box" to paste into one table cell at a time.</p></div>'+tCopyAllBtn()+
  '<div class="row"><button class="go" data-act="'+(S1.next==="rel"?"t_go":"t_build")+'" data-v="'+(S1.next==="rel"?"t-rel":S1.next)+'">'+(S1.next==="done"?"Finish":"Next section")+'</button>'+tBack(sec==="s1"?"t-ready":sec==="s2"?"t-rel":sec==="s3"?"t-s2":"t-s3")+'</div>';}
 function vTRel(){var t=T(),n=tNm(),et=t.opts.edutype||tDefaultEdu();
  return tStep("Before the goals")+'<h2>What applies to '+n+'?</h2><p class="muted">Uncheck anything that doesn\'t apply. Unchecked sections will say "Not applicable" in the draft.</p>'+
@@ -2836,8 +2929,8 @@ function vTRel(){var t=T(),n=tNm(),et=t.opts.edutype||tDefaultEdu();
  (t.rel.empobj?'<div class="card"><label class="tcheck"><input type="checkbox" class="topt" data-k="acces"'+(t.opts.acces?" checked":"")+'> Include a referral to ACCES-VR (New York\'s vocational rehabilitation agency)</label></div>':'')+
  '<div class="row"><button class="go sun" data-act="t_build" data-v="s2">Prepare the postsecondary goals</button>'+tBack("t-s1")+'</div>';}
 function tChipsO(key,list){var cur=T().opts[key]||[];return '<div class="chips tchips">'+list.map(function(x){var on=cur.indexOf(x[0])>-1;return '<button class="chip tchip'+(on?" on":"")+'" data-act="t_optsel" data-v="'+key+'" data-s="'+x[0]+'" aria-pressed="'+on+'">'+(on?"✓ ":"")+x[1]+'</button>';}).join("")+'</div>';}
-function vTDone(){var t=T();return tStep("All done")+'<h2>All four sections are ready</h2><p>Check that each section is pasted into '+tPoss()+' document.</p><div class="opts">'+["s1","s2","s3","s4"].map(function(s){return '<button class="opt" data-act="t_go" data-v="t-'+s+'"><b>'+T_SECS[s].title+'</b><span>Open, revise or copy again</span></button>';}).join("")+'</div>'+
- '<div class="row wrap"><button class="go sun" data-act="t_copyall">'+(t.copied==="all"?"Copied ✓":"Copy all four sections")+'</button></div>'+
+function vTDone(){var t=T();return tStep("All done")+'<h2>All four sections are ready</h2>'+tCopyAllBtn()+'<p>Check that each section is pasted into '+tPoss()+' document.</p><div class="opts">'+["s1","s2","s3","s4"].map(function(s){return '<button class="opt" data-act="t_go" data-v="t-'+s+'"><b>'+T_SECS[s].title+'</b><span>Open, revise or copy again</span></button>';}).join("")+'</div>'+
+ tCopyAllBtn()+
  '<div class="card tprivacy"><p>When you\'re finished, start a new student. This erases everything about '+tNm()+' from this page.</p><div class="row"><button class="ghost" data-act="t_reset">Start a new student</button></div></div>';}
 /* ================= TEACHER: PARENT/GUARDIAN LEVEL 1 VOCATIONAL ASSESSMENT ================= */
 function po(k,l,p,x,full){return {k:k,l:l,p:p==null?tLow(l):p,x:!!x,full:full||l};}
@@ -2960,7 +3053,7 @@ function pAct(a,v,s){var t=T(),p=P();
  if(a==="pcopyall"){P_SECS.forEach(function(x){pBuild(x,false);});tCopy(P_SECS.map(function(x){return pSecText(x,false);}).join("\n\n"),P_SECS.map(function(x){return pSecText(x,true);}).join(""),"pall");return null;}
  return "stay";}
 
-function tView(){var v=T().view;if(/^p-/.test(v))return pView(v);return v==="t-home"?vTHome():v==="t-dir"?vTDir():v==="t-known"?vTKnown():v==="t-day"?vTDay():v==="t-check"?vTCheck():v==="t-q1"?vTQ(1):v==="t-q2"?vTQ(2):v==="t-q3"?vTQ(3):v==="t-matches"?vTMatches():v==="t-unsure"?vTUnsure():v==="t-l1"?vTL1():v==="t-ready"?vTReady():v==="t-rel"?vTRel():v==="t-done"?vTDone():/^t-s[1-4]$/.test(v)?vTSec(v.slice(2)):vTHome();}
+function tView(){var v=T().view;if(/^p-/.test(v))return pView(v);return v==="t-home"?vTHome():v==="t-dir"?vTDir():v==="t-known"?vTKnown():v==="t-day"?vTDay():v==="t-check"?vTCheck():v==="t-q1"?vTQ(1):v==="t-q2"?vTQ(2):v==="t-q3"?vTQ(3):v==="t-q4"?vTQ(4):v==="t-matches"?vTMatches():v==="t-unsure"?vTUnsure():v==="t-l1"?vTL1():v==="t-ready"?vTReady():v==="t-rel"?vTRel():v==="t-done"?vTDone():/^t-s[1-4]$/.test(v)?vTSec(v.slice(2)):vTHome();}
 function tHeader(){return '<button class="brand" data-act="t_go" data-v="t-home" aria-label="Try a Day for teachers, back to start"><i></i>Try a Day</button><button class="ghost" data-act="t_student">Student view</button><button class="ghost calm" data-act="overwhelm">I\'m overwhelmed</button><div class="modebar"><span>Teacher'+(T().name?' · '+esc(T().name):'')+'</span><button class="link" data-act="t_reset">New student</button></div>';}
 function tSheet(){return '<div class="sheet" data-act="resume"><div class="card" role="dialog" aria-modal="true" aria-labelledby="calmh"><h2 id="calmh">Let\'s pause.</h2><p>Everything you\'ve entered is still here.</p><div class="opts"><button class="opt" data-act="resume"><b>Keep going where I was</b><span>Close this and pick up again</span></button><button class="opt" data-act="t_godir"><b>Show me the directions again</b><span>How the interview works</span></button><button class="opt" data-act="t_reset"><b>Start over with a new student</b><span>Erases everything on this page</span></button></div></div></div>';}
 function tCopy(text,html,key){var t=T(),done=function(){t.copied=key;render("stay");};
@@ -2974,14 +3067,17 @@ function tAct(a,v,s){var t=T();t.copied=t.copied&&a.indexOf("copy")===0?t.copied
  if(a==="godir"){S.sheet=false;t.view="t-dir";return "top";}
  if(a==="reset"){S.t=tFresh();S.sheet=false;T().view="t-home";return "top";}
  if(a==="known"){t.known=v;if(v!=="yes")t.hits=null;return "stay";}
- if(a==="try"){t.cur=v;t.moment=0;if(t.tried.indexOf(v)<0)t.tried.push(v);if(t.phase==="known"&&!t.target){t.target=v;}else if(t.explore.indexOf(v)<0&&t.phase==="explore")t.explore.push(v);t.view="t-day";return "top";}
+ if(a==="try"){t.cur=v;t.moment=0;if(!t.src)t.src={};if(!t.src[v])t.src[v]=s||(t.phase==="known"?"student":"app");if(t.noint){var ni=t.noint.indexOf(v);if(ni>-1)t.noint.splice(ni,1);}if(t.tried.indexOf(v)<0)t.tried.push(v);if(t.phase==="known"&&!t.target){t.target=v;}else if(t.explore.indexOf(v)<0&&t.phase==="explore")t.explore.push(v);t.view="t-day";return "top";}
  if(a==="fb"){var cur=t.fb[v]||0,n=+s;t.fb[v]=cur===n?0:n;return "stay";}
  if(a==="next"){t.moment=Math.min(t.moment+1,3);return "top";}
  if(a==="prev"){t.moment=Math.max(t.moment-1,0);return "top";}
  if(a==="like"||a==="pay"){var vv=t.verdict[t.cur]||(t.verdict[t.cur]={});vv[a]=v;return "stay";}
  if(a==="explore"){t.phase="explore";t.view="t-matches";return "top";}
  if(a==="qenv"){toggle(t.env,v);return "stay";}
- if(a==="qpath"){t.path=v;return "stay";}
+ if(a==="noint"){if(!t.noint)t.noint=[];toggle(t.noint,v);return "stay";}
+  if(a==="pick"){t.pick=v;return "stay";}
+if(a==="qpath"){t.path=v;return "stay";}
+  if(a==="qcat"){if(!t.cats)t.cats=[];toggle(t.cats,v);return "stay";}
  if(a==="qmatter"){if(!t.matters)t.matters=t.matter?[t.matter]:[];toggle(t.matters,v);t.matter=t.matters[0]||null;return "stay";}
  if(a==="more"){t.page++;return "stay";}
  if(a==="sel"){var L=t.sel[v]||(t.sel[v]=[]);toggle(L,s);return "stay";}
@@ -2991,9 +3087,9 @@ function tAct(a,v,s){var t=T();t.copied=t.copied&&a.indexOf("copy")===0?t.copied
  if(a==="build"){if(v==="done"){t.view="t-done";return "top";}tBuild(v,false);t.view="t-"+v;return "top";}
  if(a==="rebuild"){tBuild(v,true);return "stay";}
  if(a==="restore"){var cells={};if(/^p_/.test(v))P_SECS.forEach(function(sx){pCells(sx).forEach(function(c){cells[c[0]]=c[1];});});else ["s1","s2","s3","s4"].forEach(function(sx){tCells(sx).forEach(function(c){cells[c[0]]=c[1];});});if(cells[v]!=null){t.drafts[v]=cells[v];t.dq[v]=tQuotes(cells[v]);}return "stay";}
- if(a==="copycell"){tCopy(t.drafts[v]||"",null,v);return null;}
+ if(a==="copycell"){tCopy(t.drafts[v]||"",tFmt(t.drafts[v]||"",true),v);return null;}
  if(a==="copysec"){tCopy(tSecText(v,false),tSecText(v,true),v);return null;}
- if(a==="copyall"){var ss=["s1","s2","s3","s4"];ss.forEach(function(x){tBuild(x,false);});tCopy(ss.map(function(x){return tSecText(x,false);}).join("\n\n"),ss.map(function(x){return tSecText(x,true);}).join(""),"all");return null;}
+ if(a==="copyall"){tCopy(tAllDoc(false),tAllDoc(true),"all");return null;}
  return "stay";}
 
 function header(){if(S.mode==="teacher")return tHeader();if(S.mode!=="guardian")return '<button class="brand" data-act="home" aria-label="Try a Day, back to start"><i></i>Try a Day</button><button class="ghost gate" data-act="g_open">Parents &amp; guardians</button><button class="ghost" data-act="go" data-v="report">My report</button><button class="ghost calm" data-act="overwhelm">I\'m overwhelmed</button>';
@@ -3040,7 +3136,7 @@ function showWait(){var n=document.getElementById("waitnote");if(!n){n=document.
  n.style.display="flex";clearTimeout(waitT);waitT=setTimeout(hideWait,20000);}
 function hideWait(){var n=document.getElementById("waitnote");if(n)n.style.display="none";clearTimeout(waitT);}
 document.addEventListener("click",function(e){if(!e.target.closest)return;if(e.target.closest("[data-waitclose]")){hideWait();return;}if(e.target.closest('.emailbox a.btnlink')||e.target.closest('#emform button[type="submit"]'))showWait();else if(e.target.closest('[data-act="em_close"]'))hideWait();},true);
-function handleForm(f){if(f.id==="ssearch"){act("sq",(document.getElementById("sq")||{}).value);render("stay");var r2=document.querySelector("main .job, main .note, main .card h3");if(r2)r2.scrollIntoView({block:"nearest"});}else if(f.id==="gsearch"){act("g_search",(document.getElementById("gq")||{}).value);render("stay");var r=document.querySelector("main .job");if(r)r.scrollIntoView({block:"nearest"});}else if(f.id==="emform"){showWait();render(act("em_submit",[].slice.call(document.querySelectorAll(".emaddr")).map(function(x){return x.value;})));var eb=document.querySelector(".emailbox");if(eb)eb.scrollIntoView({block:"nearest"});}else if(f.id==="gkids"){render(act("g_kidsave",[].slice.call(document.querySelectorAll(".kidname")).map(function(x){return x.value;})));}else if(f.id==="tsearch"){var tq=((document.getElementById("tq")||{}).value||"").trim();var tt=T();tt.q=tq;if(tq){tt.stated=tq;tt.hits=gSearch(tq);}render("stay");var tr=document.querySelector("main .job, main .note");if(tr)tr.scrollIntoView({block:"nearest"});}else if(f.id==="gjob"){act("g_jobsearch",(document.getElementById("gjq")||{}).value);render("stay");}}
+function handleForm(f){if(f.id==="ssearch"){act("sq",(document.getElementById("sq")||{}).value);render("stay");var r2=document.querySelector("main .job, main .note, main .card h3");if(r2)r2.scrollIntoView({block:"nearest"});}else if(f.id==="gsearch"){act("g_search",(document.getElementById("gq")||{}).value);render("stay");var r=document.querySelector("main .job");if(r)r.scrollIntoView({block:"nearest"});}else if(f.id==="emform"){showWait();render(act("em_submit",[].slice.call(document.querySelectorAll(".emaddr")).map(function(x){return x.value;})));var eb=document.querySelector(".emailbox");if(eb)eb.scrollIntoView({block:"nearest"});}else if(f.id==="gkids"){render(act("g_kidsave",[].slice.call(document.querySelectorAll(".kidname")).map(function(x){return x.value;})));}else if(f.id==="tjsearch"){var jq=((document.getElementById("tjq")||{}).value||"").trim();var tj=T();tj.jq=jq;tj.jhits=jq?gSearch(jq):null;render("stay");var jr=document.getElementById("tjres");if(jr)jr.scrollIntoView({block:"nearest"});}else if(f.id==="tsearch"){var tq=((document.getElementById("tq")||{}).value||"").trim();var tt=T();tt.q=tq;if(tq){tt.stated=tq;tt.hits=gSearch(tq);}render("stay");var tr=document.querySelector("main .job, main .note");if(tr)tr.scrollIntoView({block:"nearest"});}else if(f.id==="gjob"){act("g_jobsearch",(document.getElementById("gjq")||{}).value);render("stay");}}
  document.addEventListener("change",function(e){if(e.target.id==="tdcat"){tdFilter();return;}if(e.target.classList&&e.target.classList.contains("dincbox")){S.dinc=S.dinc||{};S.dinc[e.target.getAttribute("data-sec")]=e.target.checked;S.copied=false;var dfid=e.target.id;render("stay");var db=document.getElementById(dfid);if(db)db.focus();return;}if(e.target.id==="startsel"){act("startsel",e.target.value);render("stay");}else if(e.target.classList&&e.target.classList.contains("incbox")){S.inc[e.target.getAttribute("data-sec")]=e.target.checked;S.copied=false;if(S.mode==="guardian")G().copied=false;var fid=e.target.id;render("stay");var fb2=document.getElementById(fid);if(fb2)fb2.focus();}
   else if(e.target.classList&&e.target.classList.contains("gradesel")){S.grade=e.target.value;S.copied=false;render("stay");var gs=document.getElementById(e.target.id);if(gs)gs.focus();}});
  window.addEventListener("resize",function(){drawArrow();});

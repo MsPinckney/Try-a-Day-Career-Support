@@ -10,6 +10,76 @@ Try a Day is a career exploration app for students, with separate sections for p
 
 ---
 
+## Teacher drafts: headings, bullet points and Copy all (updated December 1, 2026)
+
+**Layout.** Each draft box is now an outline instead of long paragraphs.
+- **"Vocational interests"** is split into three headed boxes: *Career interests and preferences*, *Reactions to the jobs explored*, and *Top career matches and recommendations*.
+- **Inside each box:** subheadings like "About plans after high school, Maya said:" with bullet points under them. The other boxes follow the same pattern: academic strengths, learning style, work-related behaviors and teacher observations, recommended next steps (classes, clubs, steps, programs) and transition needs.
+- **Kept as written:** the PLOP stays one short paragraph, and the goals stay as single sentences.
+- **Editing:** teachers edit the outline as plain text. A line ending in a colon becomes a bold subheading, and a line starting with "•" or "-" becomes a bullet when copied.
+
+**Copy all.** The button sits at the top and bottom of every draft page and on the final page. It copies all four sections as one formatted document:
+- Title: "Transition-Related Information: [name]"
+- Heading 2: Level 1 Student Vocational Assessment, PLOP, Measurable Postsecondary Goals, Transition Needs, Coordinated Set of Transition Activities
+- Heading 3 and 4: the box names
+- Bold subheadings, real bullet lists, and the activities table
+
+How it works:
+- **Edits:** it always uses the current text in the boxes, so it works before or after edits. Any section not opened yet is drafted from the interview first.
+- **Pasting:** it copies both formatted (HTML) and plain text, so Google Docs keeps headings and bullets, and plain-text fields still get readable text.
+- **"Copy this box":** also keeps bullets and bold subheadings.
+
+Tested in Chrome by clicking Copy all and reading the clipboard back. Pasting into Google Docs itself wasn't tested here, so a quick try with one student is worth doing.
+
+## Teacher interview: choosing jobs to try (updated December 1, 2026)
+
+1. **"[Student] isn't interested" button.** Every job card in the teacher's job list and search results has this button.
+   - Marked jobs are listed with an undo link and are never recommended again: not in the job list, not in the top matches, and not in the PLOP's top three.
+   - The Level 1 draft adds a sentence like "Maya is interested in becoming a community health worker, but is not interested in becoming a radiation therapist or a police officer." Jobs the student tried and said "No" to are included too.
+2. **Comments while trying a day.** Each part of the day has an optional comment box: "What did Maya like or not like about this part of the day?" Comments go into the Level 1 draft's second paragraph, after that job's sentences. Quoted words are kept exactly.
+3. **Search for a specific job.** On the job-picking screen, the teacher can switch to "Choose a specific job" and search. Each result has two buttons: "Try a day: Maya asked for this" and "Try a day: my pick from the interview."
+4. **Who chose each job.** The teacher picks either "Let Try a Day pick" (based only on the student's answers and reactions) or "Choose a specific job." The draft says who chose each job, for example "…as a police officer (chosen by Maya), as a community health worker (recommended by Try a Day, based solely on Maya's answers), and as an elementary school teacher (selected by the teacher based on the interview)."
+   - When the third paragraph lists matches because no goal was found, it now says "Based solely on Maya's answers and reactions, Try a Day's top career matches…" and notes that jobs Maya isn't interested in are left out.
+
+## Fourth intake question: career category (added December 1, 2026)
+
+**Why:** with three questions, the first jobs could look random. Students, parents/guardians (about their child) and teachers (in the interview) now answer a fourth question: **"Which kind of career interests you most?"**
+- **Choices:** the 13 career categories, plus "Not sure yet."
+- **How many answers:** students and parents pick one. Teachers can select several and get the usual prompt to narrow them down.
+- **Teacher draft:** the Level 1 draft adds a sentence like "Maya is most interested in health care careers."
+
+**How it changes the job order.** Each answer counts, with category counting most:
+- category 8, what matters most 4, where they want to work 2, training path 1.5 (parents: category 8, what they hope for 4, strengths 2.5, work setting 2).
+- Jobs that match every answer always come first.
+- When nothing in the chosen category fits, jobs from the **closest related categories** come next, and unrelated ones come last. The links are in `CAT_NEAR`, nearest first:
+
+| If they pick… | Next closest |
+|---|---|
+| Helping and protecting people | Education, Hospitality, Health care, Business |
+| Health care | Helping and protecting people, Science, Education, Hospitality |
+| Building, fixing and making | Technology, Animals/nature/outdoors, Design, Science |
+| Technology and data | Science, Media, Design, Business |
+| Business and money | Hospitality, Media, Technology, Travel |
+| Animals, nature and the outdoors | Science, Building, Travel, Hospitality |
+| Travel and the world | Hospitality, Business, Media, Helping and protecting people |
+| Media and communication | Design, Arts, Technology, Business |
+| Hospitality, recreation and fitness | Helping and protecting people, Business, Arts, Travel |
+| Education and child care | Helping and protecting people, Health care, Hospitality, Science |
+| Science and research | Health care, Technology, Animals/nature, Education |
+| Arts, sports and entertainment | Design, Media, Hospitality, Education |
+| Design and creativity | Arts, Media, Technology, Building |
+
+**"Unusual combination" note.** When no job matches every answer, a note appears above the jobs in all three views. It names the answers, explains which ones rarely go together using the app's own job counts, and introduces the closest jobs. For example: "Helping and protecting people, working at a desk, earning while you learn and seeing the world is an unusual combination, because only 3 of the helping and protecting people jobs in Try a Day involve travel or other languages, and only 6 of the earn-while-you-learn jobs in Try a Day are desk jobs."
+- The teacher version adds "Ask Maya which answer matters most to them."
+- The desk + animals note still takes priority when it applies.
+- The counts update by themselves as jobs are added.
+
+**Coverage with four questions (December 1, 2026, 145 jobs):** about half of all one-answer-each combinations have no job that matches all four answers:
+- students: 1,009 of 1,872,
+- parent/guardian: 2,718 of 5,616.
+
+That's expected with 145 jobs and 13 categories. The coverage check now also confirms that **every** no-match combination shows a note; it fails if one doesn't. The gap tables in "Answer combinations with few matching jobs" below come from the three-question version; with four questions, use `node coverage.js index.html --list` for the full list.
+
 ## Emailed plan and hidden plan pages (added November 28, 2026)
 
 **What students send themselves.** Copying or emailing a plan now gives a short summary of every section, not the full plan:

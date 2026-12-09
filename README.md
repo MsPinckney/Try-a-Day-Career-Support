@@ -407,3 +407,100 @@ The **Copy** button on the student plan and on the parent/guardian list puts two
 The email buttons (Gmail, Outlook, email app) can only send plain text, so emailed plans still show the web addresses written out. To send a formatted plan, use Copy and paste it into the email.
 
 How it works (for editing): `reportLines()` / `gReportLines()` build the plan as lines, where `# ` is the title, `▸ ` is a section heading and `@link Label|URL` is a link line. `planPlain()` turns these into plain text and `planHTML()` into formatted text. `planLink()` turns "Name (who) — URL" and "Label: URL" into embedded links, and teacher drafts use it too, so a web address in a teacher bullet also becomes a link. Test: `check/rhtml.js`.
+
+## Parent/guardian interview (teacher section): no job trying
+
+Teachers don't do Try a Day with parents in IEP meetings, so the parent/guardian Level 1 interview has no job-trying step.
+
+- The end of the parent interview no longer has a button that jumps into the student interview. To interview the student and try jobs together, start "Prepare vocational assessment…" from the teacher home in a separate session.
+- Instead, the last topic (Post-secondary planning) and the "All done" page show a **Suggest to the family** card. The Post-secondary planning draft also ends with: "To explore careers, the IEP team suggests that [student] try a day in different jobs on the free Try a Day website ([link]), on their own or with family, and share what [student] liked with the school." When copied, "Try a Day website" is an embedded link.
+- **New question** in General questions (after the confidence question): "How prepared do you think [student] will be for a future career after graduation? How happy are you with how [student] is being prepared?" The answers are Very, Mostly, Somewhat, Not very or Not prepared, or Unsure, with a box for why. The question isn't part of the 11-item Guardian Transition Questionnaire, so it shows up in the General questions summary only.
+- Test: `check/pnotry.js`.
+
+## Intake question 2: "Teach myself what I need"
+
+- "Earn while I learn" is now **"Paid training or an apprenticeship"** (Get paid by an employer while you learn on the job), so it isn't confused with teaching yourself. On job cards it shows as "Paid training or apprenticeship". The training page group is now "Paid training and apprenticeships".
+- New option: **"Teach myself what I need"** (No school: learn on my own, sell my own work or start a business). It's for students interested in entrepreneurship and students who already sell their own work. On job cards it shows as "Self-taught or my own business". The training page has a new group for it.
+- Jobs tagged self-taught (8): Small business owner, Photographer, Musician or singer, Actor, Video editor, Web and digital designer, IT support specialist, Personal trainer. Each one's training text already says, or now says, that no degree is required or that people get in with a portfolio, certifications they study for on their own, or their own business. Photographer, Web and digital designer, and IT support specialist got one added sentence.
+- To review: more jobs could fit this path (for example, a craft or fine artist, or a content creator). Add them using the standard new-job checks. Many combinations with this answer show the "unusual combination" note for now.
+- The coverage check now includes the new answer (2,340 student combinations). The baseline was resaved. Tests: `check/self.js`, plus the updated `hidden.js` and `coverage.js`.
+
+## Intake question 3: "Pursuing my passion"
+
+- New option on student question 3 (and the teacher interview, which uses the same list): **"Pursuing my passion"** (Art, music, sports or my own business). Parents get the same idea as **"Follows their passion"**.
+- It matches 23 jobs (the `PASSION` list in the code):
+  - Entrepreneurship: Small business owner.
+  - Arts and creative work: Musician or singer, Actor, Photographer, Graphic designer, Web and digital designer, Video editor, Special effects artist, Film and TV makeup artist, Video game designer, Journalist, Editor, Chef, Hairstylist or barber.
+  - Sports and fitness: Professional athlete, Athletic trainer, Personal trainer.
+  - Jobs research links to loving your work: Firefighter, Physical therapist, Elementary school teacher, High school teacher, Special education teacher, Psychologist. The General Social Survey report on job satisfaction (Tom W. Smith, NORC at the University of Chicago, 2007) found the most satisfied workers are in jobs that care for, teach or protect others, or are creative. Firefighters, physical therapists, authors, special education teachers, teachers, painters and sculptors, and psychologists ranked near the top. (Clergy ranked first; Try a Day has no clergy job.)
+- Job cards list "a passion career" under "Fits you".
+- The coverage baseline was resaved (2,730 student and 6,552 parent combinations). Every no-match combination still shows a note. Test: `check/passion.js`.
+
+## Unusual-combination note: shorter, with an explanation in "I'm overwhelmed"
+
+- The note above the jobs is now one short line: "🧩 Unusual combination. Few jobs mix all of these answers, so there are limited options here. You might be interested in these." Parents see "Here are the closest matches for [child]." Teachers see "Here are the closest matches. Ask [student] which answer matters most."
+- Under the note, a small link, "I'm overwhelmed: learn more", opens the I'm overwhelmed panel and jumps straight to the explanation.
+- The I'm overwhelmed panel (student, parent and teacher) has a new option: **What's an "unusual combination"?** It opens an explanation:
+  - Why combinations are unusual: few real jobs put those things together, and some combinations show up mostly in jobs expected to shrink as technology changes. It's not just that Try a Day lacks the jobs.
+  - The specific reason for the current answers, from the app's job data (for example, "Of the 145 jobs in Try a Day, none of the education and child care jobs are done outdoors…").
+  - Four common kinds: opposite kinds of workdays; a field and a training path that rarely go together; priorities that pull apart; and combinations found mostly in shrinking jobs.
+  - How Try a Day picks what to show: closest matches first, then related career areas, then what the user likes as they go.
+  - Where to find more jobs: My Next Move, CareerOneStop occupation profiles, the Occupational Outlook Handbook, and the school counselor or transition coordinator.
+- The desk + animals note is unchanged.
+- Test: `check/combo.js`.
+- The panel says Try a Day "leans toward" future-proof jobs, because a few jobs in the app are projected to shrink. Those jobs carry a "Not a future-proof job" flag; see the next section.
+
+## Still to do (from the December 8 list)
+
+All done.
+
+
+## Future-proof data for every job, and a "Not a future-proof job" flag
+
+- Every job now has growth data (`fp`). The original jobs use the BLS Employment Projections for 2025–35 (`FP_OLD` in the code names the BLS occupation used for each). Where BLS has no matching projection, there's a note instead: military (enlisted), small business owner, video game designer and wind farm site manager.
+  - **Verify:** these figures were read from the BLS skills table (bls.gov/emp/skills/science.htm, column "Employment change, percent, 2025–35") through a summarizing tool. Spot checks matched the figures already in the app (wind turbine technicians +29.5% vs. +30%). Before relying on any single number, check it against the job's page in the Occupational Outlook Handbook.
+- **Rule:** a job is flagged only when BLS projects it to shrink by **more than 1%**. BLS treats changes between −1% and +1% as "little or no change." That keeps jobs like teachers (−0.2% to −0.4%, mostly because fewer children are being born) from being flagged, since schools still hire to replace teachers who retire or leave. The new-job check uses the same rule.
+- **Flagged jobs (11):** Network administrator (−4.1%), Graphic designer (−1.7%), Cost estimator (−3.1%), Farm or ranch manager (−3.4%), Boilermaker (−1.8%), Nuclear reactor operator (−5.9%), Power plant operator (−5.1%), IT support specialist (−3.5%), Insurance underwriter (−3.8%), Journalist (−5.9%), Editor (−1.1%). These stay in the app.
+- **Where the flag shows:** student job cards and details pages, parent job cards and "Learn more" pages, and teacher interview job cards. It reads "⚠️ Not a future-proof job. The U.S. Bureau of Labor Statistics projects about X% fewer of these jobs by 2035," followed by a short reason. A "What's a future-proof job?" section explains the idea: you can still choose these jobs, since people are hired to replace workers who leave, but openings may be harder to find. It links to BLS fastest-growing jobs, O*NET Bright Outlook jobs and My Next Move.
+- Tests: `check/fpflag.js`. `check/future.js` now checks every job and lists the flagged ones.
+
+## Teacher IEP interview: "Add Try a Day job suggestions" switch
+
+- Next to every Copy all button (on each section page and the All done page) there's a switch: **Add Try a Day job suggestions to the vocational assessment document**. It's on by default.
+- When it's **off**, copying (Copy all, Copy this whole section and Copy this box) leaves out the jobs Try a Day picked on its own. These appear only when the student doesn't have a career goal yet:
+  - the "Based solely on [student]'s answers and reactions, Try a Day's top career matches…" list in "Top career matches and recommendations"
+  - the "Because [student] is still exploring, these recommendations are based on…" line and the "Steps toward becoming…" list for those matches in "Recommended next steps"
+  - the PLOP sentence "Their preferences indicate that they would be most suited for work as…"
+- These always stay: the student's own career goal and its steps, the jobs the student actually tried and their reactions, suggested classes, clubs and activities, programs, and the other sections.
+- The drafts on screen don't change. The filter runs when copying, so it works before or after the teacher edits. If the teacher rewrites one of those lines, it's treated as their own text and kept. A heading is left out only when the switch empties its box.
+- Test: `check/nojobs.js`.
+
+## Student slide 2 ("Why it matters"): budget chart math fixed
+
+- The old chart subtracted correctly, but it rounded the $35,000 paycheck down to $2,500 and never showed the $70,000 paycheck. So "about $2,450 left" couldn't be checked, and doubling $2,500 gives $2,650, not $2,450.
+- The chart now compares the two jobs side by side, with every number shown:
+
+  | | $35,000 job | $70,000 job |
+  |---|---|---|
+  | Paycheck after taxes | $2,525 | $4,840 |
+  | Rent + utilities | − $1,500 | − $1,500 |
+  | Groceries | − $350 | − $350 |
+  | Used car, insurance, gas | − $500 | − $500 |
+  | Left over | $175 | $2,490 |
+
+- Paychecks are after 2026 federal income tax (single filer, standard deduction $16,100; 10% / 12% / 22% brackets) and Social Security and Medicare (7.65%). The text explains that doubling pay doesn't double the paycheck because taxes take a bigger share of higher pay. The source line notes that state and city taxes, like New York's, take more.
+- The headline is now $175. Test: `check/ledger.js` re-adds both columns and recomputes the tax math, so a future edit can't break it.
+- **Update every January:** the tax brackets and standard deduction change each year (2027: standard deduction $16,600).
+
+## "Pay can go up and down" money note (variable-pay jobs)
+
+- Freelance, own-business, commission and contract jobs (16, the `VARPAY` list) show a green note: "💵 Pay can go up and down. In this job, [reason], so income can change from month to month." The jobs are: small business owner, photographer, video editor, web and digital designer, film and TV makeup artist, interpreter or translator, musician or singer, actor, professional athlete, personal trainer, hairstylist or barber, real estate agent, sales representative, loan officer, financial advisor, and farm or ranch manager. IT support specialist is tagged self-taught but is usually a salaried job, so it has no note.
+- "Managing money when pay changes" (collapsed on cards, open on details pages) covers: budget for your slowest month; save a cushion of 3 to 6 months of bills; set money aside for taxes (self-employed people usually pay 4 times a year); keep records; and talk with a **fiduciary** financial advisor, who's required to put your best interest first, or a free NYC Financial Empowerment Center counselor.
+- Links:
+  - NYC Department of Consumer and Worker Protection, Resources for Self-Employed Filers (free tax help, free financial counseling, recordkeeping toolkits, Freelance Isn't Free Act)
+  - CFPB Money as You Grow (teen activities)
+  - FDIC Money Smart for Young People
+  - IRS Self-Employed Individuals Tax Center
+  - SEC/investor.gov, How to Select an Investment Professional
+- Shows on student, parent and teacher job cards, and on the student and parent details pages.
+- Test: `check/varpay.js`.
